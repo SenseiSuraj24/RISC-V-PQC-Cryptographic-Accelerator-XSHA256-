@@ -17,3 +17,6 @@ __pycache__/
 
 # Exclude PDF files
 *.pdf
+
+# third-party reference PDFs (licences vary)
+paper/references/*.pdf
