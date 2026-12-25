@@ -189,5 +189,6 @@ void sha2_256_compress(void *v)
     return;
   }
   g_st_calls++;
+  if (g_backend == BK_ZK) { slh_zk_compress256(v); return; }
   slh_sw_compress256(v);
 }

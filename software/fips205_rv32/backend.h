@@ -7,8 +7,10 @@
  *   BK_XSHA_V2 S2: existing XSHA256 ISA (init/load/compress/getstate). It has NO instruction to
  *              restore an arbitrary chaining state, so a call that starts from the cached PK.seed
  *              midstate must first replay the seed block from the IV inside the accelerator.
+ *   BK_ZK      S1: same C code with real Zbb rev8 + Zknh sha256sig0/1,sum0/1 instructions
+ *              (the fair 'standard scalar crypto' baseline; implemented by zbb_zknh_pcpi).
  * Later ladder levels (S3..S5) plug in here as further backends. */
-enum { BK_SW = 0, BK_XSHA_V2 = 1 };
+enum { BK_SW = 0, BK_XSHA_V2 = 1, BK_ZK = 2 };
 
 extern volatile int g_backend;
 
@@ -21,6 +23,7 @@ void backend_stats_reset(void);
 
 /* library's original compression, renamed at build time */
 void slh_sw_compress256(void *v);
+void slh_zk_compress256(void *v);
 /* dispatcher called by the library */
 void sha2_256_compress(void *v);
 
