@@ -27,8 +27,7 @@ read_verilog -I$SCRIPT_DIR/rtl/sha256 -sv $SCRIPT_DIR/rtl/sha256/sha256_schedule
 read_verilog -I$SCRIPT_DIR/rtl/sha256 -sv $SCRIPT_DIR/rtl/sha256/sha256_core.sv
 read_verilog -I$SCRIPT_DIR/rtl/sha256 -sv $SCRIPT_DIR/rtl/pcpi/xsha256_pcpi.sv
 read_verilog -I$SCRIPT_DIR/rtl/sha256 -sv $SCRIPT_DIR/rtl/soc/cycle_counter.sv
-read_verilog -I$SCRIPT_DIR/rtl/sha256 -sv $SCRIPT_DIR/rtl/soc/instruction_memory.sv
-read_verilog -I$SCRIPT_DIR/rtl/sha256 -sv $SCRIPT_DIR/rtl/soc/data_memory.sv
+read_verilog -I$SCRIPT_DIR/rtl/sha256 -sv $SCRIPT_DIR/rtl/soc/soc_ram.sv
 read_verilog     $SCRIPT_DIR/external/picorv32/picorv32.v
 read_verilog     $SCRIPT_DIR/rtl/cpu/picorv32_wrapper.v
 read_verilog -I$SCRIPT_DIR/rtl/sha256 -sv $SCRIPT_DIR/rtl/soc/riscv_soc.sv

@@ -16,6 +16,7 @@ iverilog -g2012 -I"$SCRIPT_DIR/rtl/sha256" -o "$SCRIPT_DIR/build/soc_sim" \
     "$SCRIPT_DIR/rtl/soc/cycle_counter.sv" \
     "$SCRIPT_DIR/rtl/soc/instruction_memory.sv" \
     "$SCRIPT_DIR/rtl/soc/data_memory.sv" \
+    "$SCRIPT_DIR/rtl/soc/soc_ram.sv" \
     "$SCRIPT_DIR/external/picorv32/picorv32.v" \
     "$SCRIPT_DIR/rtl/cpu/picorv32_wrapper.v" \
     "$SCRIPT_DIR/rtl/soc/riscv_soc.sv" \

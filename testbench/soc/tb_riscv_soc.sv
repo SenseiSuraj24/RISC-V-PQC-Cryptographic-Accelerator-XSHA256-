@@ -13,6 +13,8 @@ module tb_riscv_soc;
     logic [63:0] insns_out;
 
     string firmware_file = "build/firmware.hex";
+    longint max_cycles = 20000000; // override with +maxcycles=N for long workloads
+    longint cyc_wd;
 
     riscv_soc #(
         .MEM_WORDS(32768)
@@ -32,7 +34,10 @@ module tb_riscv_soc;
         end else begin
             $display("[TB] Using default firmware: %s", firmware_file);
         end
-        $readmemh(firmware_file, dut.ram);
+        if ($value$plusargs("maxcycles=%d", max_cycles)) begin
+            $display("[TB] Cycle limit from plusarg: %0d", max_cycles);
+        end
+        $readmemh(firmware_file, dut.u_ram.mem);
 
         resetn = 0;
         repeat (10) @(posedge clk);
@@ -61,8 +66,9 @@ module tb_riscv_soc;
                 end
             end
             begin
-                // Timeout after 20,000,000 cycles (adjust if long workload)
-                #200000000;
+                // Timeout after max_cycles clock cycles (default 20,000,000)
+                cyc_wd = 0;
+                while (cyc_wd < max_cycles) begin @(posedge clk); cyc_wd = cyc_wd + 1; end
                 $display("\n[TB] TIMEOUT: Simulation exceeded time limit!");
                 $finish(2);
             end

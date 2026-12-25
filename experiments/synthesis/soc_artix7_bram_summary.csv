@@ -1,0 +1,2 @@
+Module,LUT_logic,LUT_as_RAM32M_cells,FFs,CARRY4,RAMB36,DSPs,Tool,Notes
+Complete SoC (PicoRV32+128KB BRAM RAM+XSHA256),3848,12,1883,235,32,0,Yosys 0.33 synth_xilinx xc7,RAM inferred as 32 RAMB36E1 via rtl/soc/soc_ram.sv; NOT a Vivado post-route result
