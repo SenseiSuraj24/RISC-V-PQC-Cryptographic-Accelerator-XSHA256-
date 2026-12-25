@@ -13,6 +13,7 @@ iverilog -g2012 -I"$SCRIPT_DIR/rtl/sha256" -o "$SCRIPT_DIR/build/soc_sim" \
     "$SCRIPT_DIR/rtl/sha256/sha256_schedule.sv" \
     "$SCRIPT_DIR/rtl/sha256/sha256_core.sv" \
     "$SCRIPT_DIR/rtl/pcpi/xsha256_pcpi.sv" \
+    "$SCRIPT_DIR/rtl/pcpi/zbb_zknh_pcpi.sv" \
     "$SCRIPT_DIR/rtl/soc/cycle_counter.sv" \
     "$SCRIPT_DIR/rtl/soc/instruction_memory.sv" \
     "$SCRIPT_DIR/rtl/soc/data_memory.sv" \

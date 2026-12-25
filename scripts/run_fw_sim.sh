@@ -9,9 +9,9 @@ MAXC="${2:-20000000}"
 IVERILOG="${IVERILOG:-iverilog}"
 VVP="${VVP:-vvp}"
 [ -f "$ROOT/external/picorv32/picorv32.v" ] || { echo "external/picorv32 is empty: run 'git submodule update --init'"; exit 1; }
-SIM="$ROOT/build/soc_sim_fw"
+SIM="${SIM:-$ROOT/build/soc_sim_fw}"
 mkdir -p "$ROOT/build"
-SRCS=("$ROOT"/rtl/sha256/sha256_{constants,round,schedule,core}.sv "$ROOT"/rtl/pcpi/xsha256_pcpi.sv
+SRCS=("$ROOT"/rtl/sha256/sha256_{constants,round,schedule,core}.sv "$ROOT"/rtl/pcpi/xsha256_pcpi.sv "$ROOT"/rtl/pcpi/zbb_zknh_pcpi.sv
       "$ROOT"/rtl/soc/{cycle_counter,instruction_memory,data_memory,soc_ram}.sv
       "$ROOT"/external/picorv32/picorv32.v "$ROOT"/rtl/cpu/picorv32_wrapper.v
       "$ROOT"/rtl/soc/riscv_soc.sv "$ROOT"/testbench/soc/tb_riscv_soc.sv)
