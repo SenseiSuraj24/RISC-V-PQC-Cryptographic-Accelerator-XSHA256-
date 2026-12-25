@@ -117,46 +117,56 @@ module riscv_soc #(
         end
     end
 
-    // Unified RAM (128 KB)
-    // Synchronous read/write, 1-cycle access
-    logic [31:0] ram [0:MEM_WORDS-1];
+    // Unified RAM (128 KB): separate module so synthesis maps it to Block RAM.
+    // Synchronous, 1-cycle access; read data is registered inside soc_ram.
     wire [14:0] word_idx = mem_addr[16:2];
     wire is_ram  = (mem_addr < 32'h00020000);
     wire is_mmio = (mem_addr >= 32'h80000000 && mem_addr < 32'h80000100);
 
-    initial begin
-        if (FIRMWARE_HEX != "") begin
-            $readmemh(FIRMWARE_HEX, ram);
-        end
-    end
+    wire        bus_access = mem_valid && !mem_ready;
+    wire [31:0] ram_rdata;
+    logic [31:0] mmio_rdata;
+    logic        sel_ram_q;
+
+    soc_ram #(
+        .WORDS    (MEM_WORDS),
+        .INIT_HEX (FIRMWARE_HEX)
+    ) u_ram (
+        .clk   (clk),
+        .en    (bus_access && is_ram),
+        .we    (mem_wstrb),
+        .addr  (word_idx[$clog2(MEM_WORDS)-1:0]),
+        .wdata (mem_wdata),
+        .rdata (ram_rdata)
+    );
+
+    // CPU read data: RAM data (registered in soc_ram) or MMIO/zero data (registered here)
+    always_comb mem_rdata = sel_ram_q ? ram_rdata : mmio_rdata;
 
     always_ff @(posedge clk) begin
         if (!resetn) begin
             mem_ready  <= 1'b0;
-            mem_rdata  <= 32'h00000000;
+            mmio_rdata <= 32'h00000000;
+            sel_ram_q  <= 1'b0;
             sim_finish <= 1'b0;
             sim_pass   <= 1'b0;
         end else begin
             mem_ready <= 1'b0;
 
-            if (mem_valid && !mem_ready) begin
+            if (bus_access) begin
                 mem_ready <= 1'b1;
+                sel_ram_q <= is_ram;
 
                 if (is_ram) begin
-                    // RAM access
-                    if (mem_wstrb[0]) ram[word_idx][ 7: 0] <= mem_wdata[ 7: 0];
-                    if (mem_wstrb[1]) ram[word_idx][15: 8] <= mem_wdata[15: 8];
-                    if (mem_wstrb[2]) ram[word_idx][23:16] <= mem_wdata[23:16];
-                    if (mem_wstrb[3]) ram[word_idx][31:24] <= mem_wdata[31:24];
-                    mem_rdata <= ram[word_idx];
+                    // handled by soc_ram
                 end else if (is_mmio) begin
                     // MMIO Reads
                     case (mem_addr[7:0])
-                        8'h00: mem_rdata <= cycle_ctr[31:0];
-                        8'h04: mem_rdata <= cycle_ctr[63:32];
-                        8'h08: mem_rdata <= insn_ctr[31:0];
-                        8'h0c: mem_rdata <= insn_ctr[63:32];
-                        default: mem_rdata <= 32'h00000000;
+                        8'h00: mmio_rdata <= cycle_ctr[31:0];
+                        8'h04: mmio_rdata <= cycle_ctr[63:32];
+                        8'h08: mmio_rdata <= insn_ctr[31:0];
+                        8'h0c: mmio_rdata <= insn_ctr[63:32];
+                        default: mmio_rdata <= 32'h00000000;
                     endcase
 
                     // MMIO Writes
@@ -171,11 +181,10 @@ module riscv_soc #(
                         end
                     end
                 end else begin
-                    mem_rdata <= 32'h00000000;
+                    mmio_rdata <= 32'h00000000;
                 end
             end
         end
     end
 
 endmodule
-

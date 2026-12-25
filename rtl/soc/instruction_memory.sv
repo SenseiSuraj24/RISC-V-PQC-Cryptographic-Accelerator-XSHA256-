@@ -1,7 +1,7 @@
 `timescale 1ns / 1ps
 
 module instruction_memory #(
-    parameter MEM_SIZE_WORDS = 16384 // 64 KB
+    parameter MEM_SIZE_WORDS = 16384 // 64 KB (legacy, unused by the SoC; see soc_ram.sv)
 ) (
     input  logic        clk,
     input  logic        valid,
