@@ -82,7 +82,10 @@ module riscv_soc #(
         .trace_data  (trace_data)
     );
 
-    // Instantiate XSHA256 PCPI Accelerator
+    // PCPI coprocessors: XSHA256 accelerator (custom-0) and the S1 Zbb/Zknh baseline.
+    // Their opcode spaces are disjoint; results are muxed on whichever one signals ready.
+    wire        x_wr, x_wait, x_ready;  wire [31:0] x_rd;
+    wire        z_wr, z_wait, z_ready;  wire [31:0] z_rd;
     xsha256_pcpi u_xsha256 (
         .clk        (clk),
         .resetn     (resetn),
@@ -90,11 +93,27 @@ module riscv_soc #(
         .pcpi_insn  (pcpi_insn),
         .pcpi_rs1   (pcpi_rs1),
         .pcpi_rs2   (pcpi_rs2),
-        .pcpi_wr    (pcpi_wr),
-        .pcpi_rd    (pcpi_rd),
-        .pcpi_wait  (pcpi_wait),
-        .pcpi_ready (pcpi_ready)
+        .pcpi_wr    (x_wr),
+        .pcpi_rd    (x_rd),
+        .pcpi_wait  (x_wait),
+        .pcpi_ready (x_ready)
     );
+    zbb_zknh_pcpi u_zbb_zknh (
+        .clk        (clk),
+        .resetn     (resetn),
+        .pcpi_valid (pcpi_valid),
+        .pcpi_insn  (pcpi_insn),
+        .pcpi_rs1   (pcpi_rs1),
+        .pcpi_rs2   (pcpi_rs2),
+        .pcpi_wr    (z_wr),
+        .pcpi_rd    (z_rd),
+        .pcpi_wait  (z_wait),
+        .pcpi_ready (z_ready)
+    );
+    assign pcpi_ready = x_ready | z_ready;
+    assign pcpi_wait  = x_wait  | z_wait;
+    assign pcpi_wr    = z_ready ? z_wr : x_wr;
+    assign pcpi_rd    = z_ready ? z_rd : x_rd;
 
     // Hardware Cycle and Instruction Counters
     logic [63:0] cycle_ctr;
