@@ -110,7 +110,7 @@ The accelerator moves the compute-intensive SHA-256 message schedule expansion a
 | Subsystem | LUTs | Flip-Flops (FF) | Carry4 | BRAM | DSP |
 |:---|:---:|:---:|:---:|:---:|:---:|
 | **XSHA256 PCPI Accelerator Unit** | 2,582 | 1,078 | 102 | 0 | 0 |
-| **Complete SoC (PicoRV32 + 128KB RAM + XSHA256)** | 7,170 | 1,883 | 233 | 0 | 0 |
+| **Complete SoC (PicoRV32 + 128KB block RAM + XSHA256)** | 3,848 (Yosys 0.33, +32 RAMB36E1; +571 with Zbb/Zknh baseline) | 1,883 | 235 | 32 | 0 |
 | **Artix-7 Device Available Capacity (XC7A35T)** | 20,800 | 41,600 | 5,200 | 50 | 90 |
 | **XSHA256 Accelerator % of Artix-7** | **12.4%** | **2.6%** | **1.9%** | **0.0%** | **0.0%** |
 
@@ -150,3 +150,18 @@ make plots
 ```
 Generated figures are saved in `paper/figures/` and LaTeX tables in `paper/tables/`.
 
+
+## Reproducing the FIPS 205 results (Phase 0–1)
+
+```bash
+git submodule update --init                 # PicoRV32
+sudo scripts/bootstrap_ubuntu.sh            # Icarus 14, clang/lld, riscv64 GCC, yosys
+export PATH=/opt/iverilog14/bin:$PATH
+make proof                                  # 5/5 per-instruction proofs
+scripts/toolchain_matrix.sh                 # Clang/GCC matrix for C1..C4
+scripts/gen_fips205_kat.sh                  # regenerate known-answer data
+CC=clang TAG=run EXTRA="-DSET_LIST=1" scripts/build_fips205_rv32.sh
+scripts/run_fw_sim.sh build/fips205_run/firmware.hex 2000000000   # ~25 min for 128s (S0+S1+S2)
+```
+
+Results and interpretation: `docs/PHASE0_1_REPORT.md`, data in `experiments/`.
