@@ -1,5 +1,12 @@
 SHELL := /bin/bash
 
+# Simulator: use the bundled OSS CAD Suite if present, else whatever is on PATH.
+# NOTE: Icarus Verilog >= 14 (development) is required; v12 cannot compile the testbenches.
+# `scripts/bootstrap_ubuntu.sh` builds a pinned Icarus 14 into /opt/iverilog14.
+IVERILOG ?= $(shell test -x tools/oss-cad-suite/bin/iverilog && echo tools/oss-cad-suite/bin/iverilog || echo iverilog)
+VVP ?= $(shell test -x tools/oss-cad-suite/bin/vvp && echo tools/oss-cad-suite/bin/vvp || echo vvp)
+export IVERILOG VVP
+
 .PHONY: all software sim tb_sha tb_pcpi synth plots pdf clean test proof help
 
 all: software sim
@@ -26,24 +33,24 @@ sim: software
 
 tb_sha:
 	mkdir -p build
-	tools/oss-cad-suite/bin/iverilog -g2012 -Irtl/sha256 -o build/sim_sha256 \
+	$(IVERILOG) -g2012 -Irtl/sha256 -o build/sim_sha256 \
 		rtl/sha256/sha256_constants.sv \
 		rtl/sha256/sha256_round.sv \
 		rtl/sha256/sha256_schedule.sv \
 		rtl/sha256/sha256_core.sv \
 		testbench/sha256/tb_sha256_core.sv
-	tools/oss-cad-suite/bin/vvp build/sim_sha256
+	$(VVP) build/sim_sha256
 
 tb_pcpi:
 	mkdir -p build
-	tools/oss-cad-suite/bin/iverilog -g2012 -Irtl/sha256 -o build/sim_pcpi \
+	$(IVERILOG) -g2012 -Irtl/sha256 -o build/sim_pcpi \
 		rtl/sha256/sha256_constants.sv \
 		rtl/sha256/sha256_round.sv \
 		rtl/sha256/sha256_schedule.sv \
 		rtl/sha256/sha256_core.sv \
 		rtl/pcpi/xsha256_pcpi.sv \
 		testbench/pcpi/tb_xsha256_pcpi.sv
-	tools/oss-cad-suite/bin/vvp build/sim_pcpi
+	$(VVP) build/sim_pcpi
 
 synth:
 	bash scripts/synth_yosys.sh
