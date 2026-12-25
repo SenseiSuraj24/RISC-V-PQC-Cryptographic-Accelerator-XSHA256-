@@ -1,0 +1,36 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  rtl-and-firmware:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Bootstrap toolchain (builds pinned Icarus Verilog 14)
+        run: sudo scripts/bootstrap_ubuntu.sh
+      - name: RTL unit tests and per-instruction proofs
+        run: |
+          export PATH=/opt/iverilog14/bin:$PATH
+          make proof tb_sha tb_pcpi
+      - name: FIPS 205 library passes NIST ACVP on the host
+        run: |
+          git clone -q https://github.com/pq-code-package/slhdsa-c /tmp/slhdsa-c
+          git -C /tmp/slhdsa-c checkout -q 4d41884ab277ad7511fdc54123744a565b79b9a1
+          for f in software/fips205/*.c software/fips205/*.h; do cmp "$f" "/tmp/slhdsa-c/$(basename "$f")"; done
+          (cd /tmp/slhdsa-c && make -j && python3 test/acvp_client.py --coverage=quick)
+      - name: Firmware builds with Clang and GCC; known-answer data is reproducible
+        run: |
+          export PATH=/opt/iverilog14/bin:$PATH
+          bash scripts/gen_fips205_kat.sh
+          git diff --exit-code software/fips205_rv32/kat_data.h
+          CC=clang      TAG=clang_O2 bash scripts/build_fips205_rv32.sh
+          CC=riscv64-linux-gnu-gcc TAG=gcc_O2 bash scripts/build_fips205_rv32.sh
+      - name: SoC smoke test (S0 + S2 backends, SHA2-128s verify only, short run)
+        run: |
+          export PATH=/opt/iverilog14/bin:$PATH
+          CC=clang TAG=smoke EXTRA="-DSET_LIST=1 -DBACKEND_LIST=2 -DBACKEND_CHECK" bash scripts/build_fips205_rv32.sh
+          bash scripts/run_fw_sim.sh build/fips205_smoke/firmware.hex 20000000 | tee smoke.log
+          grep -q "FIPS205 STATUS: ALL PASS" smoke.log
