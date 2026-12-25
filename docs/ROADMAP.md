@@ -88,15 +88,18 @@ All inputs are tied to an **address** (`ADRS`, 32 bytes; compressed to **22 byte
 
 (`s` = small signature, slow signing; `f` = fast signing, bigger signature.)
 
-### How many compressions does a real operation need? (estimate)
+### How many compressions does a real operation need? (measured)
 
-Derived from the formulas above for SHA2-128s with the midstate trick; confirm by instrumenting the code (Phase 1).
+Measured on the host with the ACVP-validated library (`sha2_256_compress_count`, midstate caching on); my pre-measurement estimates were within about 10%.
 
-| Operation | Dominant work | Compressions (≈) |
-|---|---|---|
-| **Verify** | 7 layers × (≈ 35·7.5 average chain steps + one `T_35` of 10 blocks) + 63 `H` + FORS (14 × (1 `F` + 12 `H`) + `T_14`) | **≈ 2.1 thousand** average (worst case ≈ 3.7 thousand `F`) |
-| **Sign** | 7 layers × 512 leaves × (35·15 `F` + 35 `PRF` + 10 `T`) + 511 `H` per layer, plus FORS 14 × (8,192 + 4,095) | **≈ 2.2 million** |
-| **KeyGen** | one top-layer subtree | **≈ 0.3 million** |
+| Parameter set | KeyGen | Sign | Verify |
+|---|---|---|---|
+| SLH-DSA-SHA2-128s | 292,352 | 2,218,139 | 2,304 |
+| SLH-DSA-SHA2-128f | 4,568 | 106,514 | 6,443 |
+| SLH-DSA-SHA2-192s | 423,425 | 3,799,132 | 3,097 |
+| SLH-DSA-SHA2-256s | 279,297 | 3,315,177 | 4,495 |
+
+(Verify counts vary slightly per signature because chain lengths depend on the message digest; the table shows one sample.)
 
 Two lessons: **verification is small**, so for secure boot the device-side cost is thousands of hashes; **signing is millions**, so a fast hash path matters enormously for signing and key generation, and full signing can only be run on the FPGA board, not in an RTL simulator (see Part 6).
 
@@ -142,21 +145,21 @@ A SHA-256 block costs 64 clock cycles in a one-round-per-cycle datapath. In this
 
 ## 2.3 Findings that change the plan (read these)
 
-**F1 — The reported speedups depend on the compiler.**
-I could not install the xPack GCC 15.2 used in the course report, so I built the same sources with Clang 18 (`-march=rv32i -O2`, plus a small runtime shim for `memset` and 64-bit helpers that are outside the timed regions). The RTL is identical; the numbers are not:
+**F1 — The reported speedups depend on the compiler (resolved in Phase 0: now measured).**
+I first built the sources with Clang 18 and got very different accelerated numbers than the course report. In Phase 0 I added GCC 13.3 and ran an 8-way matrix (`experiments/cycle_counts/toolchain_matrix.csv`, `scripts/toolchain_matrix.sh`). The RTL is identical in every row:
 
-| Config | Course report (GCC 15.2) | This run (Clang 18) |
-|---|---|---|
-| C1 software SHA-256 | 21,331 cycles | 20,594 |
-| C3 round instructions | 1,672 cycles (12.75×) | 693 (29.7×) |
-| C4 block instruction | 736 cycles (28.98×) | **439 (46.9×)** |
-| Toy WOTS+ keygen / sign / verify speed-up | 19.3× / 18.7× / 18.6× | 31.8× / 23.8× / 30.3× |
+| Compiler / flags | C1 SW | C3 round (cycles / insns) | C4 block (cycles / insns) | C4 speed-up |
+|---|---|---|---|---|
+| GCC 13.3 `-O2` (closest to the report's toolchain) | 21,153 | 1,672 / 359 | 722 / 168 | 29.3× |
+| GCC 13.3 `-O3` | 18,944 | 1,402 / 308 | 433 / 113 | 43.8× |
+| Clang 18 `-O2` | 20,594 | 693 / 177 | 439 / 116 | 46.9× |
+| Clang 18 `-Os` | 20,842 | 1,664 / 356 | 719 / 163 | 29.0× |
 
-The accelerated paths are dominated by loop and call overhead in the compiled firmware, so code generation changes the headline by about 1.6×. **A paper cannot report one number from one compiler.** Phase 0 must pin the toolchain and report results across compilers and optimisation levels. (I did not investigate the exact cause of the difference.)
+GCC `-O2` reproduces the report's C3 exactly (1,672 cycles, 359 instructions) and C4 within 2% (722 vs 736), so the report's numbers are real but they describe *one compiler's loop code*. The accelerated paths are dominated by the 16-load and 8-read loops: when the compiler unrolls them (Clang `-O2`, GCC `-O3`), C4 drops by about 40%. **Consequence:** the headline "28.98×" is a property of GCC `-O2` code generation, not of the hardware. From here on the firmware uses explicit unrolled instruction sequences and every result states compiler and flags.
 
 **F2 — "C2 (Zknh)" is not Zknh.** `software/zknh/benchmark.c` is ordinary C that emulates the four SHA-2 helper functions with shifts, so it produces exactly the C1 result (20,594 cycles in both runs). There is no real baseline from the ratified standard. A reviewer will see this immediately.
 
-**F3 — The reported SoC resource figure omits the RAM, and the 128 KB RAM as written does not fit.**
+**F3 (fixed in Phase 0: RAM now maps to 32 RAMB36E1) — The reported SoC resource figure omits the RAM, and the 128 KB RAM as written does not fit.**
 In the Yosys run the 128 KB RAM maps to **4,096 `RAM256X1S` distributed-RAM primitives**, each using about four LUTs as memory (≈ 16,000 LUTs as memory). The XC7A35T has only about 9,600 LUTs that can act as memory, so this configuration cannot be placed. This explains the "0 BRAM, 7,170 LUT" figure: it counts the logic but not the memory. The fix is to write the RAM in a form that infers **Block RAM** (128 KB ≈ 32 of the 50 available BRAM36), then re-synthesize. (This is my reading of the Yosys output; Vivado may infer BRAM differently, which is exactly why Phase 0 requires a real Vivado run.) The standalone accelerator figure (2,582 LUTs / 1,078 FFs) is unaffected.
 
 **F4 — The workload is a toy, not SLH-DSA.** `software/slh_dsa/benchmark.c` runs **4 WOTS+ chains** (`SLH_WOTS_LEN = 4`; the standard requires 35), with an invented block layout, no `ADRS`, no `T_len`, no Merkle tree, no FORS, no `H_msg`, and a made-up "public key" (XOR of chain ends). It is useful as a smoke test but it cannot support the claims "SLH-DSA-SHA2-128s keygen/sign/verify speed-up" made in the report and README. The integration notes also predicted 3–8× while the toy measured ≈ 19×; the 95%/5% Amdahl split in the report is asserted, not measured.
@@ -516,3 +519,12 @@ Decide after Phase 3 results. For a compact ISE-and-benchmarking paper, plausibl
 29. Mosca, *Cybersecurity in an era with quantum computers: will we be ready?*, ePrint 2015/1075.
 30. Surveys: *Post-Quantum Cryptography for IoT: Performance and Optimization* (arXiv 2401.17538); *PQC and Quantum-Safe Security: A Comprehensive Survey* (arXiv 2510.10436); *Comparative Performance Analysis of NIST PQC Standards* (arXiv 2606.15744).
 31. G. M. Amdahl, *Validity of the single processor approach to achieving large scale computing capabilities*, AFIPS 1967.
+
+
+## Phase 0–1 status update
+
+Phase 0 and Phase 1 are done except for Vivado/board work (no Vivado available here). Full details and data: `docs/PHASE0_1_REPORT.md`. The three facts that change the plan:
+
+1. **Real workload, honest baseline.** SLH-DSA-SHA2-128s verify takes 46.8M cycles (software), 25.7M with real Zbb/Zknh (S1) and 15.0M with the current XSHA256 (S2), all Clang -O2. The current accelerator is **3.1× over software and only 1.7× over S1**; 128f gives the same picture (3.2× / 1.7×). The old 29–47× figure was an isolated-compression micro-benchmark.
+2. **The seed-block replay costs half of S2's hardware work** (2,158 of 2,229 calls). S3 (midstate restore) is therefore the first and best-justified new instruction.
+3. **The SoC now fits the XC7A35T on paper**: 32 RAMB36E1 + about 3.8k logic LUTs (Yosys estimate; Vivado still to confirm), after the RAM was rewritten as inferable block RAM.
