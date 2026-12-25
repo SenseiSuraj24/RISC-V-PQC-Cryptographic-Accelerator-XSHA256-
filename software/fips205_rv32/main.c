@@ -1,0 +1,82 @@
+/* SLH-DSA-SHA2 verification benchmark on the PicoRV32 SoC.
+ * Runs the *real* FIPS 205 library (software/fips205) on embedded known-answer data
+ * (generated on the host by scripts/gen_fips205_kat.sh) once per hash backend and
+ * prints machine-readable result lines.
+ *
+ * Signing/keygen are too long for RTL simulation; they are measured on the FPGA board.
+ */
+#include <stdint.h>
+#include <stddef.h>
+#include "soc_io.h"
+#include "slh_dsa.h"
+#include "backend.h"
+#include "kat_data.h"
+
+#ifndef SET_LIST
+#define SET_LIST 3 /* bit0: 128s, bit1: 128f */
+#endif
+#ifndef BACKEND_LIST
+#define BACKEND_LIST 3 /* bit0: S0 software, bit1: S2 XSHA256 v2 */
+#endif
+
+static uint8_t tamper_buf[17088];
+
+static void put_u(uint64_t v) { soc_print_dec(v); }
+
+static int run_one(const char *set, const slh_param_t *prm, const uint8_t *pk,
+                   const uint8_t *msg, size_t msg_sz, const uint8_t *sig, size_t sig_sz)
+{
+  int b, ok_all = 1;
+  static const char *bname[] = {"S0_sw_midstate", "S2_xsha256_v2"};
+  for (b = 0; b < 2; b++)
+  {
+    uint64_t c0, c1, i0, i1;
+    int ok, neg;
+    if (!(BACKEND_LIST & (1 << b))) continue;
+    g_backend = b;
+    backend_stats_reset();
+    i0 = get_instructions();
+    c0 = get_cycles();
+    ok = slh_verify(msg, msg_sz, sig, sig_sz, NULL, 0, pk, prm);
+    c1 = get_cycles();
+    i1 = get_instructions();
+
+    soc_puts("RESULT,"); soc_puts(set); soc_puts(","); soc_puts(bname[b]);
+    soc_puts(",verify,cycles="); put_u(c1 - c0);
+    soc_puts(",insns="); put_u(i1 - i0);
+    soc_puts(",compress_calls="); put_u(g_st_calls);
+    soc_puts(",hw_blocks="); put_u(g_st_hw_blocks);
+    soc_puts(",replays="); put_u(g_st_replay);
+    soc_puts(",fallbacks="); put_u(g_st_fallback);
+    soc_puts(",valid="); put_u(ok == 1);
+    soc_puts("\n");
+    if (ok != 1 || g_st_fallback) ok_all = 0;
+
+    if (b == BK_XSHA_V2 || (BACKEND_LIST & 1 && !(BACKEND_LIST & 2)))
+    {
+      size_t i;
+      for (i = 0; i < sig_sz; i++) tamper_buf[i] = sig[i];
+      tamper_buf[0] ^= 1;
+      neg = slh_verify(msg, msg_sz, tamper_buf, sig_sz, NULL, 0, pk, prm);
+      soc_puts("NEGATIVE,"); soc_puts(set); soc_puts(","); soc_puts(bname[b]);
+      soc_puts(",tampered_signature_accepted="); put_u(neg == 1); soc_puts("\n");
+      if (neg == 1) ok_all = 0;
+    }
+  }
+  return ok_all;
+}
+
+int main(void)
+{
+  int pass = 1;
+  soc_puts("FIPS205 verify benchmark start\n");
+  if (SET_LIST & 1)
+    pass &= run_one("SLH-DSA-SHA2-128s", &slh_dsa_sha2_128s, kat_pk_128s, kat_msg_128s,
+                    sizeof kat_msg_128s, kat_sig_128s, sizeof kat_sig_128s);
+  if (SET_LIST & 2)
+    pass &= run_one("SLH-DSA-SHA2-128f", &slh_dsa_sha2_128f, kat_pk_128f, kat_msg_128f,
+                    sizeof kat_msg_128f, kat_sig_128f, sizeof kat_sig_128f);
+  soc_puts(pass ? "FIPS205 STATUS: ALL PASS\n" : "FIPS205 STATUS: FAIL\n");
+  soc_sim_finish(pass);
+  return 0;
+}
