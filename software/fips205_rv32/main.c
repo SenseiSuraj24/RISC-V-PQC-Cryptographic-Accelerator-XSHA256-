@@ -16,7 +16,7 @@
 #define SET_LIST 3 /* bit0: 128s, bit1: 128f */
 #endif
 #ifndef BACKEND_LIST
-#define BACKEND_LIST 3 /* bit0: S0 software, bit1: S2 XSHA256 v2 */
+#define BACKEND_LIST 7 /* bit0: S0 software, bit1: S2 XSHA256 v2, bit2: S1 Zbb/Zknh */
 #endif
 
 static uint8_t tamper_buf[17088];
@@ -27,8 +27,8 @@ static int run_one(const char *set, const slh_param_t *prm, const uint8_t *pk,
                    const uint8_t *msg, size_t msg_sz, const uint8_t *sig, size_t sig_sz)
 {
   int b, ok_all = 1;
-  static const char *bname[] = {"S0_sw_midstate", "S2_xsha256_v2"};
-  for (b = 0; b < 2; b++)
+  static const char *bname[] = {"S0_sw_midstate", "S2_xsha256_v2", "S1_zbb_zknh"};
+  for (b = 0; b < 3; b++)
   {
     uint64_t c0, c1, i0, i1;
     int ok, neg;
@@ -52,7 +52,7 @@ static int run_one(const char *set, const slh_param_t *prm, const uint8_t *pk,
     soc_puts("\n");
     if (ok != 1 || g_st_fallback) ok_all = 0;
 
-    if (b == BK_XSHA_V2 || (BACKEND_LIST & 1 && !(BACKEND_LIST & 2)))
+    if (b != BK_SW || BACKEND_LIST == 1)
     {
       size_t i;
       for (i = 0; i < sig_sz; i++) tamper_buf[i] = sig[i];
