@@ -7,8 +7,9 @@
 set -e
 cd "$(dirname "$0")/.."
 
-IVERILOG="tools/oss-cad-suite/bin/iverilog"
-VVP="tools/oss-cad-suite/bin/vvp"
+IVERILOG="${IVERILOG:-iverilog}"
+VVP="${VVP:-vvp}"
+# (`make proof` exports IVERILOG/VVP; standalone runs use whatever is on PATH, which must be Icarus >= 14)
 RTL="rtl/sha256"
 PROOF="testbench/proof"
 
