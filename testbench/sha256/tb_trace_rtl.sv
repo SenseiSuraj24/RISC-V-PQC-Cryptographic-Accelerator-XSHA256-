@@ -14,7 +14,7 @@ module tb_trace_rtl;
     sha256_core dut (
         .clk(clk), .resetn(resetn), .cmd_init(cmd_init),
         .cmd_load(cmd_load), .load_data(load_data),
-        .cmd_round(cmd_round), .cmd_compress(cmd_compress),
+        .cmd_round(cmd_round), .cmd_compress(cmd_compress), .cmd_savemid(1'b0), .cmd_loadmid(1'b0),
         .state_idx(state_idx), .state_out(state_out),
         .current_round(current_round), .busy(busy), .done(done)
     );
