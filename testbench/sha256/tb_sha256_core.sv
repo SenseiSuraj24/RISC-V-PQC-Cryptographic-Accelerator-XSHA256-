@@ -26,6 +26,8 @@ module tb_sha256_core;
         .load_data     (load_data),
         .cmd_round     (cmd_round),
         .cmd_compress  (cmd_compress),
+        .cmd_savemid   (1'b0),
+        .cmd_loadmid   (1'b0),
         .state_idx     (state_idx),
         .state_out     (state_out),
         .current_round (current_round),

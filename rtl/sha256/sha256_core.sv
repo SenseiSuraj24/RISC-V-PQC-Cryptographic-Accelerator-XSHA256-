@@ -10,6 +10,8 @@ module sha256_core (
     input  logic [31:0] load_data,
     input  logic        cmd_round,
     input  logic        cmd_compress,
+    input  logic        cmd_savemid,   // MID <- H0..H7 (chaining value)
+    input  logic        cmd_loadmid,   // H0..H7 <- MID (restore a saved chaining value)
 
     // Readback interface
     input  logic [2:0]  state_idx,
@@ -25,6 +27,10 @@ module sha256_core (
 
     // Hash state registers (accumulators)
     logic [31:0] h0, h1, h2, h3, h4, h5, h6, h7;
+
+    // Saved chaining value ("midstate"), e.g. the SLH-DSA PK.seed block state that every
+    // F/H/PRF/T_l call starts from. Not touched by init/load/round/compress.
+    logic [31:0] mid0, mid1, mid2, mid3, mid4, mid5, mid6, mid7;
 
     // Working state registers
     logic [31:0] a, b, c, d, e, f, g, h;
@@ -125,11 +131,25 @@ module sha256_core (
             g <= SHA256_H6;
             h <= SHA256_H7;
 
+            mid0 <= SHA256_H0; mid1 <= SHA256_H1; mid2 <= SHA256_H2; mid3 <= SHA256_H3;
+            mid4 <= SHA256_H4; mid5 <= SHA256_H5; mid6 <= SHA256_H6; mid7 <= SHA256_H7;
+
             round_ctr     <= 6'd0;
             auto_compress <= 1'b0;
             done          <= 1'b0;
         end else begin
             done <= 1'b0;
+
+            // savemid / loadmid are only legal while idle (no block in flight, load_count == 0);
+            // they are mutually exclusive with the other commands (one PCPI instruction at a time).
+            if (cmd_savemid) begin
+                mid0 <= h0; mid1 <= h1; mid2 <= h2; mid3 <= h3;
+                mid4 <= h4; mid5 <= h5; mid6 <= h6; mid7 <= h7;
+            end
+            if (cmd_loadmid) begin
+                h0 <= mid0; h1 <= mid1; h2 <= mid2; h3 <= mid3;
+                h4 <= mid4; h5 <= mid5; h6 <= mid6; h7 <= mid7;
+            end
 
             if (cmd_init) begin
                 h0 <= SHA256_H0;
