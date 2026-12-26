@@ -54,6 +54,7 @@ run_proof "load"       "tb_proof_load.sv"
 run_proof "round"      "tb_proof_round.sv"
 run_proof "getstate"   "tb_proof_getstate.sv"
 run_proof "compress"   "tb_proof_compress.sv"
+run_proof "s3"         "tb_proof_s3.sv"
 
 echo ""
 echo "============================================================"
@@ -63,8 +64,8 @@ for r in "${RESULTS[@]}"; do
     echo "$r"
 done
 echo ""
-echo "  PASSED: $PASS / 5"
-echo "  FAILED: $FAIL / 5"
+echo "  PASSED: $PASS / $((PASS + FAIL))"
+echo "  FAILED: $FAIL / $((PASS + FAIL))"
 
 if [ "$FAIL" -eq 0 ]; then
     echo ""
