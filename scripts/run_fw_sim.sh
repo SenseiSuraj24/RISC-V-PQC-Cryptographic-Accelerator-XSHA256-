@@ -5,7 +5,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 HEX="$(realpath "$1")"
-MAXC="${2:-20000000}"
+MAXC="${2:-20000000}"   # extra args (e.g. +pcprof=file) are passed to the simulator
 IVERILOG="${IVERILOG:-iverilog}"
 VVP="${VVP:-vvp}"
 [ -f "$ROOT/external/picorv32/picorv32.v" ] || { echo "external/picorv32 is empty: run 'git submodule update --init'"; exit 1; }
@@ -18,4 +18,4 @@ SRCS=("$ROOT"/rtl/sha256/sha256_{constants,round,schedule,core}.sv "$ROOT"/rtl/p
 if [ ! -f "$SIM" ] || [ -n "$(find "${SRCS[@]}" -newer "$SIM" 2>/dev/null)" ]; then
   "$IVERILOG" -g2012 -I"$ROOT/rtl/sha256" -o "$SIM" "${SRCS[@]}" 2>&1 | grep -v "cannot be synthesized" || true
 fi
-if command -v stdbuf >/dev/null; then stdbuf -oL "$VVP" "$SIM" +firmware="$HEX" +maxcycles="$MAXC"; else "$VVP" "$SIM" +firmware="$HEX" +maxcycles="$MAXC"; fi
+if command -v stdbuf >/dev/null; then stdbuf -oL "$VVP" "$SIM" +firmware="$HEX" +maxcycles="$MAXC" "${@:3}"; else "$VVP" "$SIM" +firmware="$HEX" +maxcycles="$MAXC" "${@:3}"; fi

@@ -16,6 +16,28 @@ module tb_riscv_soc;
     longint max_cycles = 20000000; // override with +maxcycles=N for long workloads
     longint cyc_wd;
 
+    // Optional PC-sampling profiler: +pcprof=<file> writes "<pc hex> <cycles>" for every executed
+    // word address; scripts/pc_profile.py maps it onto ELF symbols. Costs nothing when not enabled.
+    string pcprof_file;
+    bit    pcprof_en = 0;
+    longint pc_hist [0:32767];
+    initial begin
+        for (int i = 0; i < 32768; i++) pc_hist[i] = 0;
+        if ($value$plusargs("pcprof=%s", pcprof_file)) pcprof_en = 1;
+    end
+    always @(posedge clk) begin
+        if (pcprof_en && resetn) pc_hist[dut.u_cpu.u_picorv32.reg_pc[16:2]] <= pc_hist[dut.u_cpu.u_picorv32.reg_pc[16:2]] + 1;
+    end
+    task automatic dump_pcprof();
+        int fd;
+        if (pcprof_en) begin
+            fd = $fopen(pcprof_file, "w");
+            for (int i = 0; i < 32768; i++)
+                if (pc_hist[i] != 0) $fdisplay(fd, "%08x %0d", i * 4, pc_hist[i]);
+            $fclose(fd);
+        end
+    endtask
+
     riscv_soc #(
         .MEM_WORDS(32768)
     ) dut (
@@ -49,6 +71,7 @@ module tb_riscv_soc;
         fork
             begin
                 wait (sim_finish || trap);
+                dump_pcprof();
                 repeat (5) @(posedge clk);
                 if (trap) begin
                     $display("\n[TB] ERROR: CPU trapped at cycle %0d!", cycles_out);
