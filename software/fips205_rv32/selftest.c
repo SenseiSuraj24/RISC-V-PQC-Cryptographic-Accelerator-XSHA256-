@@ -13,7 +13,7 @@ int main(void)
 {
   static const size_t lens[] = {0, 3, 55, 56, 64, 100, 119, 120, 200};
   static uint8_t msg[256];
-  uint8_t d0[32], d2[32];
+  uint8_t d0[32], d2[32], d3[32];
   size_t k, i;
   int pass = 1;
   for (i = 0; i < sizeof msg; i++) msg[i] = (uint8_t)(i * 31 + 7);
@@ -26,7 +26,9 @@ int main(void)
     c0 = get_cycles(); sha2_256(d0, msg, lens[k]); c1 = get_cycles();
     g_backend = BK_XSHA_V2; backend_stats_reset();
     c2 = get_cycles(); sha2_256(d2, msg, lens[k]); c3 = get_cycles();
-    for (i = 0; i < 32; i++) if (d0[i] != d2[i]) same = 0;
+    g_backend = BK_XSHA_V3; backend_stats_reset();
+    sha2_256(d3, msg, lens[k]);
+    for (i = 0; i < 32; i++) if (d0[i] != d2[i] || d0[i] != d3[i]) same = 0;
     soc_puts("SELFTEST len="); soc_print_dec(lens[k]);
     soc_puts(" sw_cycles="); soc_print_dec(c1 - c0);
     soc_puts(" s2_cycles="); soc_print_dec(c3 - c2);
@@ -43,10 +45,10 @@ int main(void)
                                        0x7f520e51u, 0x8c68059bu, 0xabd9831fu, 0x19cde05bu};
     uint64_t t0, t1;
     uint32_t mid[8];
-    for (i = 0; i < 16; i++) sp[8 + i] = 0x01010101u * (uint32_t)(i + 1);
-    for (k = 0; k < 2; k++)
+    for (i = 0; i < 16; i++) sp[8 + i] = (i < 8) ? 0x01010101u * (uint32_t)(i + 1) : 0u; /* seed-block shape */
+    for (k = 0; k < 3; k++)
     {
-      int bk = (int)k; /* 0 = software, 1 = S2 */
+      int bk = (k == 2) ? BK_XSHA_V3 : (int)k; /* 0 = software, 1 = S2, 3 = S3 */
       g_backend = bk; backend_stats_reset();
       for (i = 0; i < 8; i++) sp[i] = iv_raw[i];
       t0 = get_cycles(); sha2_256_compress(sp); t1 = get_cycles();
@@ -55,7 +57,7 @@ int main(void)
       t0 = get_cycles(); sha2_256_compress(sp); t1 = get_cycles();   /* state = previous result */
       soc_puts("CASE backend="); soc_print_dec(bk); soc_puts(" continue_block cycles="); soc_print_dec(t1 - t0); soc_puts("\n");
       for (i = 0; i < 8; i++) sp[i] = iv_raw[i];
-      sp[8] ^= 0x55; sha2_256_compress(sp);                           /* a different IV compression: accelerator now holds another state */
+      sp[8] ^= 0x55; sp[23] = 1; sha2_256_compress(sp); sp[8] ^= 0x55; sp[23] = 0;                           /* a different IV compression: accelerator now holds another state */
       for (i = 0; i < 8; i++) sp[i] = mid[i];
       t0 = get_cycles(); sha2_256_compress(sp); t1 = get_cycles();   /* needs the midstate back: replay */
       soc_puts("CASE backend="); soc_print_dec(bk); soc_puts(" midstate_block cycles="); soc_print_dec(t1 - t0);
