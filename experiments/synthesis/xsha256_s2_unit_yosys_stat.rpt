@@ -1,0 +1,130 @@
+
+7. Printing statistics.
+
+=== sha256_constants ===
+
+   Number of wires:                  2
+   Number of wire bits:             38
+   Number of public wires:           2
+   Number of public wire bits:      38
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 32
+     LUT6                           32
+
+=== sha256_core ===
+
+   Number of wires:                373
+   Number of wire bits:           2103
+   Number of public wires:          42
+   Number of public wire bits:     925
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               1215
+     CARRY4                         66
+     FDRE                          248
+     FDSE                          272
+     INV                             1
+     LUT2                          260
+     LUT3                          295
+     LUT4                            2
+     LUT6                           68
+     sha256_constants                1
+     sha256_round                    1
+     sha256_schedule                 1
+
+=== sha256_round ===
+
+   Number of wires:                120
+   Number of wire bits:           1304
+   Number of public wires:          19
+   Number of public wire bits:     608
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                398
+     CARRY4                         24
+     LUT2                           64
+     LUT3                          153
+     LUT4                            1
+     LUT5                           32
+     LUT6                          124
+
+=== sha256_schedule ===
+
+   Number of wires:                799
+   Number of wire bits:           2520
+   Number of public wires:          31
+   Number of public wire bits:     643
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               1922
+     CARRY4                         12
+     FDRE                          516
+     INV                             3
+     LUT2                           19
+     LUT3                           86
+     LUT4                           11
+     LUT5                          198
+     LUT6                         1074
+     MUXF7                           2
+     MUXF8                           1
+
+=== xsha256_pcpi ===
+
+   Number of wires:                 89
+   Number of wire bits:            418
+   Number of public wires:          24
+   Number of public wire bits:     227
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                236
+     BUFG                            1
+     FDRE                           42
+     IBUF                           99
+     INV                            33
+     LUT2                            7
+     LUT3                            1
+     LUT4                            1
+     LUT5                            3
+     LUT6                            8
+     MUXF7                           4
+     MUXF8                           1
+     OBUF                           35
+     sha256_core                     1
+
+=== design hierarchy ===
+
+   xsha256_pcpi                      1
+     sha256_core                     1
+       sha256_constants              1
+       sha256_round                  1
+       sha256_schedule               1
+
+   Number of wires:               1383
+   Number of wire bits:           6383
+   Number of public wires:         118
+   Number of public wire bits:    2441
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               3799
+     BUFG                            1
+     CARRY4                        102
+     FDRE                          806
+     FDSE                          272
+     IBUF                           99
+     INV                            37
+     LUT2                          350
+     LUT3                          535
+     LUT4                           15
+     LUT5                          233
+     LUT6                         1306
+     MUXF7                           6
+     MUXF8                           2
+     OBUF                           35
+
