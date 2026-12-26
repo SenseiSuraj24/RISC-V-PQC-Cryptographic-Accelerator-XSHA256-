@@ -9,8 +9,10 @@
  *              midstate must first replay the seed block from the IV inside the accelerator.
  *   BK_ZK      S1: same C code with real Zbb rev8 + Zknh sha256sig0/1,sum0/1 instructions
  *              (the fair 'standard scalar crypto' baseline; implemented by zbb_zknh_pcpi).
+ *   BK_XSHA_V3 S3: S2 + savemid/loadmid (no seed-block replay), load2 and the byte-swap flag
+ *              (no software byte swaps, half as many load instructions).
  * Later ladder levels (S3..S5) plug in here as further backends. */
-enum { BK_SW = 0, BK_XSHA_V2 = 1, BK_ZK = 2 };
+enum { BK_SW = 0, BK_XSHA_V2 = 1, BK_ZK = 2, BK_XSHA_V3 = 3 };
 
 extern volatile int g_backend;
 
