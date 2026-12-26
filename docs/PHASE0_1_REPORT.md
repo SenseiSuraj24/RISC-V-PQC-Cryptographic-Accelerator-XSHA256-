@@ -22,25 +22,27 @@ Status as of this commit. Everything below was produced by scripts in this repos
 
 ### Measured results (RTL simulation of the full SoC, one signature verified)
 
-Raw data: `experiments/fips205/verify_cycles.csv`. All runs: signature valid, **0 software fallbacks**, tampered signature rejected (S1 and S2 runs; the S0 negative test is the same library code and was not re-run on every build).
+> **Correction (Phase 2).** The first version of this section reported 3.1–4.0× (S2 vs S0) and 1.7–2.0× (S2 vs S1). Those numbers were distorted by a naive `memcpy`/`memset`/`__mulsi3` in my freestanding runtime, which took 74% of all cycles identically in every backend (found by the PC profiler added in Phase 2). They were re-measured with an optimised runtime; the final data are in `experiments/fips205/verify_cycles.csv` and `docs/PHASE2_REPORT.md`, and the old values are superseded.
+
+Final numbers (cycles, one verification, valid signature, 0 software fallbacks in every run):
 
 | Parameter set | Compiler | S0 software | S1 Zbb/Zknh | S2 XSHA256 | S1 vs S0 | S2 vs S0 | **S2 vs S1** |
 |---|---|---|---|---|---|---|---|
-| SHA2-128s | Clang 18 -O2 | 46,778,364 | 25,747,749 | 15,009,364 | 1.82× | 3.12× | **1.72×** |
-| SHA2-128s | GCC 13.3 -O2 | 55,013,520 | 27,086,379 | 13,814,493 | 2.03× | 3.98× | **1.96×** |
-| SHA2-128f | Clang 18 -O2 | 132,345,247 | 72,479,084 | 41,723,483 | 1.83× | 3.17× | **1.74×** |
-| SHA2-128f | GCC 13.3 -O2 | – | – | 38,307,268 | – | – | – |
+| SHA2-128s | Clang 18 -O2 | 41,379,957 | 20,434,040 | 9,686,743 | 2.03× | 4.27× | **2.11×** |
+| SHA2-128s | GCC 13.3 -O2 | 50,570,896 | 22,610,320 | 9,183,629 | 2.24× | 5.51× | **2.46×** |
+| SHA2-128f | Clang 18 -O2 | 117,202,558 | 57,221,503 | 26,440,374 | 2.05× | 4.43× | **2.16×** |
+| SHA2-128f | GCC 13.3 -O2 | 143,752,461 | 63,684,109 | 25,225,386 | 2.26× | 5.70× | **2.52×** |
 
-(Cycles for one verification. Compression calls: 2,229 for 128s, 6,383 for 128f. S2 executes 4,387 / 12,553 hardware compressions because 2,158 / 6,170 of the calls replay the seed block. GCC S1/S0 runs for 128f were not run.)
+(Compression calls: 2,229 for 128s and 6,383 for 128f. S2 executes 4,387 / 12,553 hardware compressions because 2,158 / 6,170 calls replay the seed block.)
 
-What this says, honestly:
+What this says:
 
-1. **The end-to-end gain of the current accelerator on a real FIPS 205 workload is 3–4×, not 29–47×.** The course report's figure measured one isolated compression; the real workload spends most of its remaining cycles outside the hash core (byte swaps, ADRS building, hash glue).
-2. **The honest baseline is S1, not S0.** Adding the *standard* Zbb/Zknh instructions already gives 1.8–2.0×, so the contribution of XSHA256 over what a RISC-V vendor would already ship is **1.7–2.0×** end to end. This is the number a reviewer will ask for.
-3. **About half of S2's hardware blocks are wasted replays** (4,387 blocks for 2,229 compressions). A midstate-restore instruction (S3) removes them and should cut S2's hardware time roughly in half; the remaining time is software glue, which motivates S4/S5 (auto-padding, chain engine).
-4. The result depends on the compiler by about 10% for S2 and 18% for S0 (Clang vs GCC), far less than the old micro-benchmark spread because the S2 instruction sequences are now written out explicitly.
+1. **The end-to-end gain of the S2 accelerator on a real FIPS 205 workload is 4.3–5.7× over software**, not the 29–47× of the isolated-compression micro-benchmark: most remaining cycles are library glue, not hashing.
+2. **The honest baseline is S1, not S0.** The standard Zbb/Zknh instructions already give about 2×, so XSHA256's contribution over what a vendor would ship is **2.1–2.5×** end to end.
+3. **Half of S2's hardware blocks are replays**; Phase 2 (S3) removes them.
+4. The compiler matters by 10–25% end to end (GCC is slower for S0/S1, slightly faster for S2/S3).
 
-Per-call dispatcher cost (Clang -O2, release): software 16,143 cycles per compression; S2 1,874 (IV start) / 1,582 (continuation) / 1,988 (midstate with replay).
+Per-call dispatcher cost (Clang -O2): software 16,143 cycles per compression; S2 1,874 (IV start) / 1,582 (continuation) / 1,988 (midstate with replay). (Release build; see Phase 2 report for the S3 values.)
 
 ### S1 baseline details
 
