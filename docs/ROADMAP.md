@@ -525,6 +525,18 @@ Decide after Phase 3 results. For a compact ISE-and-benchmarking paper, plausibl
 
 Phase 0 and Phase 1 are done except for Vivado/board work (no Vivado available here). Full details and data: `docs/PHASE0_1_REPORT.md`. The three facts that change the plan:
 
-1. **Real workload, honest baseline.** SLH-DSA-SHA2-128s verify takes 46.8M cycles (software), 25.7M with real Zbb/Zknh (S1) and 15.0M with the current XSHA256 (S2), all Clang -O2. The current accelerator is **3.1× over software and only 1.7× over S1**; 128f gives the same picture (3.2× / 1.7×). The old 29–47× figure was an isolated-compression micro-benchmark.
+1. **Real workload, honest baseline.** SLH-DSA-SHA2-128s verify takes 41.4M cycles (software), 20.4M with real Zbb/Zknh (S1) and 9.7M with the current XSHA256 (S2), all Clang -O2. The accelerator is **4.3–5.7× over software and 2.1–2.5× over S1**; 128f gives the same picture. The old 29–47× figure was an isolated-compression micro-benchmark. (An earlier version of this section said 3.1× / 1.7×; that was distorted by a naive `memcpy` in my runtime and is corrected in `docs/PHASE2_REPORT.md`.)
 2. **The seed-block replay costs half of S2's hardware work** (2,158 of 2,229 calls). S3 (midstate restore) is therefore the first and best-justified new instruction.
 3. **The SoC now fits the XC7A35T on paper**: 32 RAMB36E1 + about 3.8k logic LUTs (Yosys estimate; Vivado still to confirm), after the RAM was rewritten as inferable block RAM.
+
+
+## Phase 2 status update (S3 done)
+
+Phase 2 is done except Vivado numbers. Details and data: `docs/PHASE2_REPORT.md`.
+
+* **New instructions** `savemid`, `loadmid`, `load2` and a byte-swap flag are in RTL with a mutation-tested proof (6/6 proofs pass; old firmware cycle-identical).
+* **Per compression call** (Clang -O2): 982 cycles from the midstate versus 2,275 for S2 and 16,183 for software.
+* **End to end** (verify): S3 is **6.1–8.6× over software, 3.0–3.8× over the standard Zbb/Zknh instructions, 1.4–1.5× over S2**, on both 128s and 128f and both compilers (full 4×2×2 matrix, 0 fallbacks).
+* **Where the time goes now:** after S3 the hash is only about 15–25% of the time; `memcpy` of ADRS/node bytes into hash blocks is the largest remaining cost (profile in `experiments/fips205/`). This is the measured case for Phase 3 (block assembler and chain engine).
+* **Cost:** +611 LUTs / +293 FFs on the XSHA256 unit (+25% LUTs, Yosys estimate).
+* **Lesson:** report a profile with each end-to-end number; fix the baseline runtime first (a naive `memcpy` had hidden half of the gain).
