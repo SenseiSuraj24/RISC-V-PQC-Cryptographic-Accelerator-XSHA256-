@@ -5,17 +5,28 @@
 #include <stdint.h>
 #include <stddef.h>
 
+/* Word-wise memcpy/memset. The first version of this runtime copied byte by byte unless pointers AND
+ * length were 4-aligned; profiling (scripts/pc_profile.py) showed 74% of an SLH-DSA verification then
+ * went to memcpy/memset. Every backend (S0..S3) uses these, as a real firmware C library would. */
 void *memcpy(void *d, const void *s, size_t n)
 {
   unsigned char *p = d;
   const unsigned char *q = s;
-  if ((((uintptr_t)p | (uintptr_t)q | n) & 3) == 0)
+  if ((((uintptr_t)p ^ (uintptr_t)q) & 3) == 0)
   {
-    uint32_t *pw = (uint32_t *)d;
-    const uint32_t *qw = (const uint32_t *)s;
-    n >>= 2;
-    while (n--) *pw++ = *qw++;
-    return d;
+    while (n && ((uintptr_t)p & 3)) { *p++ = *q++; n--; }
+    {
+      uint32_t *pw = (uint32_t *)p;
+      const uint32_t *qw = (const uint32_t *)q;
+      while (n >= 16)
+      {
+        uint32_t a = qw[0], b = qw[1], c = qw[2], e = qw[3];
+        pw[0] = a; pw[1] = b; pw[2] = c; pw[3] = e;
+        pw += 4; qw += 4; n -= 16;
+      }
+      while (n >= 4) { *pw++ = *qw++; n -= 4; }
+      p = (unsigned char *)pw; q = (const unsigned char *)qw;
+    }
   }
   while (n--) *p++ = *q++;
   return d;
@@ -33,7 +44,17 @@ void *memmove(void *d, const void *s, size_t n)
 void *memset(void *d, int c, size_t n)
 {
   unsigned char *p = d;
-  while (n--) *p++ = (unsigned char)c;
+  unsigned char v = (unsigned char)c;
+  while (n && ((uintptr_t)p & 3)) { *p++ = v; n--; }
+  {
+    uint32_t w;
+    uint32_t *pw = (uint32_t *)p;
+    w = v | ((uint32_t)v << 8); w |= w << 16;
+    while (n >= 16) { pw[0] = w; pw[1] = w; pw[2] = w; pw[3] = w; pw += 4; n -= 16; }
+    while (n >= 4) { *pw++ = w; n -= 4; }
+    p = (unsigned char *)pw;
+  }
+  while (n--) *p++ = v;
   return d;
 }
 
@@ -54,6 +75,7 @@ size_t strlen(const char *s)
 uint32_t __mulsi3(uint32_t a, uint32_t b)
 {
   uint32_t r = 0;
+  if (a < b) { uint32_t t = a; a = b; b = t; } /* iterate over the smaller operand (most are small indices) */
   while (b) { if (b & 1) r += a; a <<= 1; b >>= 1; }
   return r;
 }
