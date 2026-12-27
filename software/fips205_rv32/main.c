@@ -22,11 +22,18 @@
 #define BACKEND_LIST 15 /* bit0: S0 software, bit1: S2 XSHA256 v2, bit2: S1 Zbb/Zknh, bit3: S3 */
 #endif
 
-static uint8_t tamper_buf[17088];
 
 static void put_u(uint64_t v) { soc_print_dec(v); }
 
-static int run_one(const char *set, const slh_param_t *prm, const uint8_t *pk,
+#ifndef OP_LIST
+#define OP_LIST 1 /* bit0: verify, bit1: sign (compared with the KAT signature), bit2: key generation (compared with the KAT key) */
+#endif
+static uint8_t gen_sig[17088];   /* also used as the tampered-signature buffer (saves 17 KB of the 128 KB RAM) */
+#define tamper_buf gen_sig
+static uint8_t gen_sk[128], gen_pk[64];
+
+static int run_one(const char *set, const slh_param_t *prm, const uint8_t *pk, const uint8_t *sk,
+                   const uint8_t *sk_seed, const uint8_t *sk_prf, const uint8_t *pk_seed,
                    const uint8_t *msg, size_t msg_sz, const uint8_t *sig, size_t sig_sz)
 {
   int b, ok_all = 1;
@@ -37,6 +44,8 @@ static int run_one(const char *set, const slh_param_t *prm, const uint8_t *pk,
     int ok, neg;
     if (!(BACKEND_LIST & (1 << b))) continue;
     g_backend = b;
+    if (OP_LIST & 1)
+    {
     backend_stats_reset();
     i0 = get_instructions();
     c0 = get_cycles();
@@ -58,7 +67,50 @@ static int run_one(const char *set, const slh_param_t *prm, const uint8_t *pk,
     soc_puts("\n");
     if (ok != 1 || g_st_fallback) ok_all = 0;
 
-    if (NEGATIVE_TEST && (b != BK_SW || BACKEND_LIST == 1))
+    }
+    if (OP_LIST & 2)
+    {
+      size_t i, n, got, bad = 0;
+      backend_stats_reset();
+      i0 = get_instructions(); c0 = get_cycles();
+      got = slh_sign(gen_sig, msg, msg_sz, NULL, 0, sk, pk_seed, prm);
+      c1 = get_cycles(); i1 = get_instructions();
+      n = sig_sz;
+      if (got != sig_sz) bad = 1;
+      for (i = 0; i < n && !bad; i++) if (gen_sig[i] != sig[i]) bad = 1;
+      soc_puts("RESULT,"); soc_puts(set); soc_puts(","); soc_puts(bname[b]);
+      soc_puts(",sign,cycles="); put_u(c1 - c0);
+      soc_puts(",insns="); put_u(i1 - i0);
+      soc_puts(",compress_calls="); put_u(g_st_calls);
+      soc_puts(",hw_blocks="); put_u(g_st_hw_blocks);
+      soc_puts(",replays="); put_u(g_st_replay);
+      soc_puts(",fallbacks="); put_u(g_st_fallback);
+      soc_puts(",valid="); put_u(!bad);
+      soc_puts("\n");
+      if (bad || g_st_fallback) ok_all = 0;
+    }
+    if (OP_LIST & 4)
+    {
+      size_t i, bad = 0, nsk = slh_sk_sz(prm), npk = slh_pk_sz(prm);
+      backend_stats_reset();
+      i0 = get_instructions(); c0 = get_cycles();
+      slh_keygen_internal(gen_sk, gen_pk, sk_seed, sk_prf, pk_seed, prm);
+      c1 = get_cycles(); i1 = get_instructions();
+      for (i = 0; i < npk; i++) if (gen_pk[i] != pk[i]) bad = 1;
+      for (i = 0; i < nsk; i++) if (gen_sk[i] != sk[i]) bad = 1;
+      soc_puts("RESULT,"); soc_puts(set); soc_puts(","); soc_puts(bname[b]);
+      soc_puts(",keygen,cycles="); put_u(c1 - c0);
+      soc_puts(",insns="); put_u(i1 - i0);
+      soc_puts(",compress_calls="); put_u(g_st_calls);
+      soc_puts(",hw_blocks="); put_u(g_st_hw_blocks);
+      soc_puts(",replays="); put_u(g_st_replay);
+      soc_puts(",fallbacks="); put_u(g_st_fallback);
+      soc_puts(",valid="); put_u(!bad);
+      soc_puts("\n");
+      if (bad || g_st_fallback) ok_all = 0;
+    }
+
+    if ((OP_LIST & 1) && NEGATIVE_TEST && (b != BK_SW || BACKEND_LIST == 1))
     {
       size_t i;
       for (i = 0; i < sig_sz; i++) tamper_buf[i] = sig[i];
@@ -77,10 +129,12 @@ int main(void)
   int pass = 1;
   soc_puts("FIPS205 verify benchmark start\n");
   if (SET_LIST & 1)
-    pass &= run_one("SLH-DSA-SHA2-128s", &slh_dsa_sha2_128s, kat_pk_128s, kat_msg_128s,
+    pass &= run_one("SLH-DSA-SHA2-128s", &slh_dsa_sha2_128s, kat_pk_128s, kat_sk_128s, kat_skseed_128s,
+                    kat_skprf_128s, kat_pkseed_128s, kat_msg_128s,
                     sizeof kat_msg_128s, kat_sig_128s, sizeof kat_sig_128s);
   if (SET_LIST & 2)
-    pass &= run_one("SLH-DSA-SHA2-128f", &slh_dsa_sha2_128f, kat_pk_128f, kat_msg_128f,
+    pass &= run_one("SLH-DSA-SHA2-128f", &slh_dsa_sha2_128f, kat_pk_128f, kat_sk_128f, kat_skseed_128f,
+                    kat_skprf_128f, kat_pkseed_128f, kat_msg_128f,
                     sizeof kat_msg_128f, kat_sig_128f, sizeof kat_sig_128f);
   soc_puts(pass ? "FIPS205 STATUS: ALL PASS\n" : "FIPS205 STATUS: FAIL\n");
   soc_sim_finish(pass);
