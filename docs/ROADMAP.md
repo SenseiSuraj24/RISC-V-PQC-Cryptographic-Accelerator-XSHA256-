@@ -3,6 +3,8 @@
 
 *Status snapshot verified on 2026-12-22. Everything marked "verified" was run in a fresh container for this document; everything marked "estimate" is derived arithmetic or judgement and must be confirmed by measurement.*
 
+> **Parts 2 and 9 describe the project as it was on that date.** Phases 0 to 2 and the FPGA work have been done since, apart from the literature check (0.7). For the current state read the status updates at the end of this file and `docs/FPGA_RUNBOOK.md`.
+
 ---
 
 ## Part 0 — How to read this document
@@ -173,7 +175,7 @@ In the Yosys run the 128 KB RAM maps to **4,096 `RAM256X1S` distributed-RAM prim
 
 **F6 — Cycle accounting confirms the opportunity.** In C4 the autonomous compression itself is about 64 cycles; of the 439 cycles measured here, **roughly 85% is spent issuing 26 custom instructions and loop code**. Hardware speed is not the bottleneck; I/O is.
 
-## 2.4 Implementation progress
+## 2.4 Implementation progress (22 December 2026 snapshot, now out of date)
 
 | Workstream | Weight | Done | Notes |
 |---|---|---|---|
@@ -461,17 +463,19 @@ Decide after Phase 3 results. For a compact ISE-and-benchmarking paper, plausibl
 
 # Part 9 — Next two weeks (concrete checklist)
 
+*Updated 27 December 2026.*
+
 **Week 1**
-- [ ] Add PicoRV32 properly; add Dockerfile and CI (0.1, 0.2).
-- [ ] Pin toolchain; run C1–C4 on GCC and Clang, `-O2/-O3/-Os`; tabulate (0.3).
-- [ ] Rewrite RAM for BRAM; re-synthesize in Yosys, then run Vivado P&R on the Basys 3 part (0.4–0.6).
+- [x] Add PicoRV32 properly; add Dockerfile and CI (0.1, 0.2). CI passes; the Dockerfile has not been run.
+- [x] Pin toolchain; run C1–C4 on GCC and Clang, `-O2/-O3/-Os`; tabulate (0.3).
+- [x] Rewrite RAM for BRAM; re-synthesize in Yosys, then run Vivado P&R on the Basys 3 part (0.4–0.6).
 - [ ] Read the core references: FIPS 205, SPHINCS+ spec, Karl et al., SLotH, SPHINCSLET.
 
 **Week 2**
-- [ ] Start the FIPS 205 port; get `F/H/PRF/T` and WOTS+ matching reference outputs.
-- [ ] Add real `Zknh` as PCPI ops or select a simulator that supports it.
+- [x] Start the FIPS 205 port; get `F/H/PRF/T` and WOTS+ matching reference outputs.
+- [x] Add real `Zknh` as PCPI ops or select a simulator that supports it.
 - [ ] Draft the related-work table and the gap statement (0.7).
-- [ ] Write the S3 instruction spec and its proof testbench skeleton.
+- [x] Write the S3 instruction spec and its proof testbench skeleton.
 
 ---
 
@@ -523,16 +527,16 @@ Decide after Phase 3 results. For a compact ISE-and-benchmarking paper, plausibl
 
 ## Phase 0–1 status update
 
-Phase 0 and Phase 1 are done except for Vivado/board work (no Vivado available here). Full details and data: `docs/PHASE0_1_REPORT.md`. The three facts that change the plan:
+Phase 0 and Phase 1 are done, except the literature check (0.7). The Vivado and board work was finished later (see the FPGA status update below). Full details and data: `docs/PHASE0_1_REPORT.md`. The three facts that change the plan:
 
 1. **Real workload, honest baseline.** SLH-DSA-SHA2-128s verify takes 41.4M cycles (software), 20.4M with real Zbb/Zknh (S1) and 9.7M with the current XSHA256 (S2), all Clang -O2. The accelerator is **4.3–5.7× over software and 2.1–2.5× over S1**; 128f gives the same picture. The old 29–47× figure was an isolated-compression micro-benchmark. (An earlier version of this section said 3.1× / 1.7×; that was distorted by a naive `memcpy` in my runtime and is corrected in `docs/PHASE2_REPORT.md`.)
 2. **The seed-block replay costs half of S2's hardware work** (2,158 of 2,229 calls). S3 (midstate restore) is therefore the first and best-justified new instruction.
-3. **The SoC now fits the XC7A35T on paper**: 32 RAMB36E1 + about 3.8k logic LUTs (Yosys estimate; Vivado still to confirm), after the RAM was rewritten as inferable block RAM.
+3. **The SoC now fits the XC7A35T on paper**: 32 RAMB36E1 + about 3.8k logic LUTs (Yosys estimate; since confirmed with Vivado, see below), after the RAM was rewritten as inferable block RAM.
 
 
 ## Phase 2 status update (S3 done)
 
-Phase 2 is done except Vivado numbers. Details and data: `docs/PHASE2_REPORT.md`.
+Phase 2 is done; the Vivado numbers are in the FPGA status update below. Details and data: `docs/PHASE2_REPORT.md`.
 
 * **New instructions** `savemid`, `loadmid`, `load2` and a byte-swap flag are in RTL with a mutation-tested proof (6/6 proofs pass; old firmware cycle-identical).
 * **Per compression call** (Clang -O2): 982 cycles from the midstate versus 2,275 for S2 and 16,183 for software.
@@ -540,3 +544,13 @@ Phase 2 is done except Vivado numbers. Details and data: `docs/PHASE2_REPORT.md`
 * **Where the time goes now:** after S3 the hash is only about 15–25% of the time; `memcpy` of ADRS/node bytes into hash blocks is the largest remaining cost (profile in `experiments/fips205/`). This is the measured case for Phase 3 (block assembler and chain engine).
 * **Cost:** +611 LUTs / +293 FFs on the XSHA256 unit (+25% LUTs, Yosys estimate).
 * **Lesson:** report a profile with each end-to-end number; fix the baseline runtime first (a naive `memcpy` had hidden half of the gain).
+
+
+## FPGA status update (27 December 2026)
+
+The SoC runs on a Basys 3, built with Vivado 2017.4. Full evidence table: `docs/FPGA_RUNBOOK.md`, section 5.
+
+* **Clock and area:** the first version (indexed schedule) met timing at 50 MHz with 4,106 LUTs. The current version (sliding-window schedule) meets timing at **83.3 MHz with 3,364 LUTs**, 32 BRAM tiles and no DSPs. 90.9 MHz misses by 0.097 ns.
+* **Board runs at 50 MHz (indexed schedule):** verify, sign and keygen for 128s and 128f pass on all four backends. S3 signing is **6.6× over software and 3.2× over Zbb/Zknh** (128s: 122 s against 810 s).
+* **Board runs at 83.3 MHz (current design):** selftest and 128s verify pass with unchanged cycle counts; S3 verify takes 0.082 s.
+* **Still open:** sign, keygen and 128f at 83.3 MHz; measured power; 192/256-bit parameter sets; the literature check (0.7); Phase 3 (S4 and S5).
