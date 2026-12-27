@@ -10,5 +10,5 @@ current_hw_device $dev
 set_property PROGRAM.FILE $bit $dev
 program_hw_devices $dev
 puts "Programmed $bit. The firmware starts running immediately; press the centre button (btnC) to restart it."
-close_hw
 disconnect_hw_server
+close_hw
