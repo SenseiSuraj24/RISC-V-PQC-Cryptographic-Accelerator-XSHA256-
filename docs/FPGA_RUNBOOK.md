@@ -36,7 +36,7 @@ The bitstream contains one firmware image. To run another image, rebuild (step 1
 | image | what you learn | time on board |
 |---|---|---|
 | `selftest.mem` | S0/S2/S3 give identical digests on silicon | < 1 s |
-| `verify_128s.mem`, `verify_128f.mem` | **board cycle counts must equal the simulator**: 128s S3 = 6,808,734, S2 = 9,686,743, S1 = 20,434,040, S0 = 41,379,957 (Clang); tampered signature rejected | seconds |
+| `verify_128s.mem`, `verify_128f.mem` | **board cycle counts must equal the simulator**: for `verify_128s.mem`, 128s S3 = 6,808,741, S2 = 9,686,739, S1 = 20,434,040, S0 = 41,379,953 (counts are specific to the firmware image: other builds, including the one behind `experiments/fips205/verify_cycles.csv`, differ by a few cycles); tampered signature rejected | seconds |
 | `full_128f_s3.mem` | **signature generation and key generation on silicon**, output compared with the known-answer signature | under 10 s |
 | `full_128f_all.mem` | sign/keygen on all four backends | 1–2 min |
 | `full_128s_s3.mem` | 128s sign + keygen on S3 | 2–3 min |
