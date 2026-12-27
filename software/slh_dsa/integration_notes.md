@@ -1,5 +1,7 @@
 # Post-Quantum Cryptography Integration Notes: SLH-DSA-SHA2-128s
 
+> **Status (27 December 2026):** these are early design notes. The benchmark in this folder is a reduced WOTS+ workload. The full FIPS 205 implementation is in `software/fips205/` and `software/fips205_rv32/`; measured results are in `docs/FPGA_RUNBOOK.md`.
+
 ## 1. Overview
 SLH-DSA (Stateless Hash-Based Digital Signature Algorithm), standardized in NIST FIPS 205 (formerly SPHINCS+), is a quantum-resistant digital signature scheme relying entirely on the security of cryptographic hash functions.
 The parameter set **SLH-DSA-SHA2-128s** (small signature size at NIST Security Category 1) uses SHA-256 for all underlying hash computations.
@@ -52,3 +54,4 @@ void picoslh_hash_block(uint32_t state[8], const uint32_t block[16], int use_acc
 As predicted by hypothesis H4:
 The primitive-level speedup (~29.5x on raw SHA-256 block compression) translates to an expected application-level speedup between 3x and 8x for end-to-end signature operations depending on memory bandwidth and tree indexing overhead.
 
+**Measured since:** on full FIPS 205 operations the original instructions (S2) are 4.3x to 4.7x faster than software and the S3 extension 6.1x to 7.1x (Clang, Basys 3), inside the predicted range.

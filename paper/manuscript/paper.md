@@ -5,6 +5,14 @@
 
 ---
 
+> **Draft status (27 December 2026): this text predates the FIPS 205 and board results and must be rewritten before submission.** Do not cite these figures:
+> * the 28.98x speed-up is for one isolated compression with one compiler (29x to 47x for the same hardware);
+> * the 18.6x to 19.3x "SLH-DSA" speed-ups come from a reduced WOTS+ benchmark, not from FIPS 205;
+> * "C2 (Zknh)" is C code that emulates the instructions;
+> * the area figures are Yosys estimates, and the 7,170 LUT SoC figure leaves out the RAM.
+>
+> Measured replacements (Basys 3): signing 6.6x over software and 3.2x over Zbb/Zknh; whole SoC 3,364 LUTs and 32 BRAM tiles at 83.3 MHz. See `docs/FPGA_RUNBOOK.md`, section 5, for which design each figure belongs to.
+
 ## Abstract
 As cryptographic standards transition to quantum-resistant primitives, post-quantum digital signature algorithms such as SLH-DSA (FIPS 205) impose severe computational overheads on resource-constrained embedded processors. In SLH-DSA-SHA2-128s, evaluating deep hash chains and Merkle authentication paths consumes millions of CPU cycles, primarily dominated by the SHA-256 compression function. This paper presents **XSHA256**, a synthesizable, compact custom cryptographic coprocessor tightly coupled to a PicoRV32 RV32I processor via the Pico Co-Processor Interface (PCPI). Rather than offloading only fine-grained round computations, XSHA256 integrates an iterative datapath with an autonomous 16-word rolling message schedule expansion buffer, eliminating the memory and instruction overhead of computing extended message words in software. We evaluate two architectural granularities: fine-grained iterative round execution and autonomous block-level compression. Experimental evaluation on an AMD/Xilinx Artix-7 FPGA (XC7A35T) demonstrates that XSHA256 reduces SHA-256 block compression from 21,331 cycles to 1,672 cycles (12.75x speedup) using iterative round instructions, and down to 736 cycles (**28.98x speedup**) using block-level compression, while reducing instruction count by 96.8%. When applied to an SLH-DSA-SHA2-128s workload, the accelerator achieves an end-to-end application speedup of **19.33x** for Key Generation, **18.67x** for Signing, and **18.62x** for Verification. The entire coprocessor requires only 2,582 LUTs and 1,078 flip-flops (12.4% of the Artix-7 device), with zero BRAM or DSP utilization, establishing a highly efficient design point for lightweight post-quantum secure edge devices.
 

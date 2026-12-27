@@ -9,6 +9,8 @@ This repository contains the complete implementation, RTL design, software firmw
 
 The accelerator moves the compute-intensive SHA-256 message schedule expansion and 64-round compression datapath into a dedicated, iterative hardware unit. We evaluate the accelerator at both fine-grained (round-by-round) and coarse-grained (block-level autonomous compression) granularities on an AMD/Xilinx Artix-7 FPGA (XC7A35T), and evaluate its end-to-end impact on a real post-quantum cryptographic workload (**SLH-DSA-SHA2-128s**, NIST FIPS 205).
 
+**Current status (27 December 2026):** the full SoC runs on a Digilent Basys 3 (XC7A35T) at **83.3 MHz**, using 3,364 LUTs and 32 BRAM tiles. A FIPS 205 library that passes the NIST ACVP tests runs on four backends: software (S0), standard Zbb/Zknh (S1), the original XSHA256 (S2) and XSHA256 with midstate instructions (S3). On the board, S3 is **6.6× faster than software and 3.2× faster than Zbb/Zknh for signing**. See section 3.
+
 ---
 
 ## 2. Directory Structure
@@ -19,11 +21,18 @@ The accelerator moves the compute-intensive SHA-256 message schedule expansion a
 ├── README.md                    # Project documentation and reproduction guide
 ├── docs/
 │   ├── ENVIRONMENT.md           # Tool versions, operating system, and installation log
+│   ├── EXAMINER_BRIEF.md        # What was built, evidence, limitations, likely questions
+│   ├── FPGA_RUNBOOK.md          # Basys 3 build/run steps, board status and evidence table
+│   ├── PHASE0_1_REPORT.md       # Reproducibility fixes, FIPS 205 workload, S0/S1/S2 baselines
+│   ├── PHASE2_REPORT.md         # S3 instructions, proof, results
+│   ├── ROADMAP.md               # Research plan and status updates
+│   ├── SHA256_ALGORITHM_PROOF.md # Per-instruction verification
 │   └── XSHA256_ISA.md           # Canonical instruction encoding and interface specification
 ├── external/
 │   └── picorv32/                # PicoRV32 official submodule (YosysHQ)
 ├── fpga/
-│   └── artix7/
+│   ├── basys3/                  # Basys 3 top level, Vivado flow, firmware images, reports (out/)
+│   └── artix7/                  # Earlier Arty A7 scripts
 │       ├── constraints/
 │       │   └── arty_a7.xdc      # Physical pinout and timing constraints for Digilent Arty A7
 │       └── vivado/
@@ -32,20 +41,26 @@ The accelerator moves the compute-intensive SHA-256 message schedule expansion a
 │   ├── cpu/
 │   │   └── picorv32_wrapper.v   # PicoRV32 wrapper with PCPI and counter configuration
 │   ├── pcpi/
-│   │   └── xsha256_pcpi.sv      # PCPI co-processor interface and instruction decoder
+│   │   ├── xsha256_pcpi.sv      # PCPI co-processor interface and instruction decoder
+│   │   └── zbb_zknh_pcpi.sv     # Standard Zbb/Zknh instructions (S1 baseline)
 │   ├── sha256/
 │   │   ├── sha256_constants.sv  # 64-round K[0..63] constants lookup table
 │   │   ├── sha256_core.sv       # Compression FSM, state registers A..H, and accumulators
 │   │   ├── sha256_funcs.vh      # Portable inlined bitwise rotations and logic primitives
 │   │   ├── sha256_pkg.sv        # SystemVerilog package definitions
 │   │   ├── sha256_round.sv      # Combinational round datapath (T1, T2 calculation)
-│   │   └── sha256_schedule.sv   # 16-word rolling buffer with autonomous schedule generator
+│   │   └── sha256_schedule.sv   # 16-word sliding-window message schedule
 │   └── soc/
 │       ├── cycle_counter.sv     # 64-bit hardware cycle counter
 │       ├── data_memory.sv       # Data memory module
 │       ├── instruction_memory.sv# Instruction memory module
-│       └── riscv_soc.sv         # Top-level SoC (PicoRV32 + RAM + PCPI XSHA256 + MMIO)
+│       ├── riscv_soc.sv         # Top-level SoC (PicoRV32 + RAM + PCPI XSHA256 + MMIO)
+│       ├── soc_ram.sv           # 128 KB block RAM
+│       └── uart_tx.sv           # UART transmitter
 ├── software/
+│   ├── fips205/                 # Vendored FIPS 205 library (slhdsa-c)
+│   ├── fips205_rv32/            # Bare-metal port and the S0-S3 backends
+│   ├── rt/                      # Freestanding runtime
 │   ├── sha256_c/                # Portable host C baseline and known-answer tests
 │   │   ├── main.c
 │   │   ├── sha256.c
@@ -59,9 +74,10 @@ The accelerator moves the compute-intensive SHA-256 message schedule expansion a
 │   ├── zknh/
 │   │   └── benchmark.c          # Scalar RISC-V Cryptography (Zknh) reference emulation
 │   └── slh_dsa/
-│       ├── benchmark.c          # SLH-DSA-SHA2-128s WOTS+ chaining & Merkle tree workload
+│       ├── benchmark.c          # Early reduced WOTS+ benchmark (not full SLH-DSA)
 │       └── integration_notes.md # PQC integration architecture and Amdahl's law analysis
 ├── testbench/
+│   ├── proof/                   # Six per-instruction proofs
 │   ├── pcpi/
 │   │   └── tb_xsha256_pcpi.sv   # PCPI handshake & custom instruction testbench
 │   ├── sha256/
@@ -71,8 +87,10 @@ The accelerator moves the compute-intensive SHA-256 message schedule expansion a
 │       └── tb_riscv_soc.sv      # SoC testbench executing compiled RV32I firmware
 ├── experiments/
 │   ├── cycle_counts/            # Measured cycles and speedup CSV/JSON datasets
+│   ├── fips205/                 # FIPS 205 verify cycle counts and profile (simulation)
+│   ├── fpga/                    # Basys 3 board logs and CSVs
 │   ├── instruction_counts/      # Instruction retirement counts
-│   └── synthesis/               # Artix-7 FPGA resource utilization reports
+│   └── synthesis/               # Yosys estimates and Vivado reports of the previous design
 ├── paper/
 │   ├── figures/                 # Publication-quality generated plots (PNG)
 │   ├── tables/                  # Generated LaTeX tables
@@ -90,6 +108,37 @@ The accelerator moves the compute-intensive SHA-256 message schedule expansion a
 
 ## 3. Experimental Results
 
+### FIPS 205 results on the Basys 3 (Clang 18 -O2)
+
+Cycle counts read from the on-chip counter. Every output was checked against known-answer data.
+
+| Operation | S0 software | S1 Zbb/Zknh | S2 XSHA256 v2 | S3 XSHA256 v3 | S3 vs S0 | S3 vs S1 |
+|:---|---:|---:|---:|---:|:---:|:---:|
+| 128s verify | 41,379,953 | 20,434,040 | 9,686,739 | **6,808,741** | 6.1× | 3.0× |
+| 128s sign † | 40,505,051,244 | 19,660,635,241 | 8,978,970,167 | **6,097,128,107** | 6.6× | 3.2× |
+| 128s keygen † | 5,273,018,489 | 2,525,786,745 | 1,117,840,557 | **738,166,008** | 7.1× | 3.4× |
+| 128f verify † | 117,202,554 | 57,221,503 | 26,440,370 | **18,198,988** | 6.4× | 3.1× |
+| 128f sign † | 1,944,568,080 | 943,515,067 | 441,426,257 | **292,135,125** | 6.7× | 3.2× |
+| 128f keygen † | 82,406,609 | 39,481,113 | 17,715,189 | **11,550,672** | 7.1× | 3.4× |
+
+† Run only on the previous design at 50 MHz. The 128s verify counts are identical on both designs.
+
+| Vivado 2017.4, post-route, whole SoC | Previous design (indexed schedule) | Current design (sliding-window schedule) |
+|:---|---:|---:|
+| Highest clock that met timing | 50 MHz | **83.3 MHz** |
+| LUTs | 4,106 (19.7%) | **3,364 (16.2%)** |
+| Flip-flops | 2,276 | **2,272** |
+| BRAM tiles / DSPs | 32 / 0 | **32 / 0** |
+| Power (Vivado estimate, not measured) | 0.189 W | **0.194 W** |
+| 128s verify on S3 | 0.136 s | **0.082 s** |
+| 128s sign on S3 | 121.9 s | not yet run |
+
+The S1 baseline uses PicoRV32's coprocessor handshake, which is pessimistic for it. Limits and evidence for each claim: `docs/FPGA_RUNBOOK.md`, section 5.
+
+### Earlier results (kept for reference)
+
+The three tables below come from the first version of the project and should not be quoted as SLH-DSA or FPGA results: the speed-ups depend on the compiler (29×–47× for the same hardware), "C2" is C code that emulates Zknh, the "SLH-DSA" workload is a reduced WOTS+ benchmark, and the area figures are Yosys estimates. See `docs/ROADMAP.md`, part 2.
+
 ### Primitive-Level SHA-256 Benchmark (Single 512-bit Block)
 | Configuration | Architecture Description | CPU Cycles | Instructions | CPI | Speedup vs C1 |
 |:---|:---|:---:|:---:|:---:|:---:|
@@ -98,7 +147,7 @@ The accelerator moves the compute-intensive SHA-256 message schedule expansion a
 | **C3** | RV32I + XSHA256 Round PCPI (Fine-Grained) | 1,672 | 359 | 4.66 | 12.75x |
 | **C4** | RV32I + XSHA256 Block PCPI (Coarse-Grained) | 736 | 172 | 4.28 | **28.98x** |
 
-### Post-Quantum Workload: SLH-DSA-SHA2-128s
+### Reduced WOTS+ Benchmark (labelled SLH-DSA-SHA2-128s in v1.0)
 | Operation | Baseline RV32I (Cycles) | Accelerated XSHA256 (Cycles) | Speedup | Correctness Status |
 |:---|:---:|:---:|:---:|:---:|
 | **Key Generation (KeyGen)** | 1,301,078 | 67,302 | **19.33x** | PASS |
@@ -106,7 +155,7 @@ The accelerator moves the compute-intensive SHA-256 message schedule expansion a
 | **Signature Verification (Verify)** | 825,728 | 44,334 | **18.62x** | PASS |
 | **Negative Verification (1-bit flip)**| Rejected | Rejected | Expected Failure | PASS |
 
-### Hardware Resource Utilization (AMD/Xilinx Artix-7 XC7A35T-1CSG324C)
+### Yosys Resource Estimates (AMD/Xilinx Artix-7 XC7A35T-1CSG324C, before S3)
 | Subsystem | LUTs | Flip-Flops (FF) | Carry4 | BRAM | DSP |
 |:---|:---:|:---:|:---:|:---:|:---:|
 | **XSHA256 PCPI Accelerator Unit** | 2,582 | 1,078 | 102 | 0 | 0 |
@@ -144,6 +193,8 @@ make sim
 make synth
 ```
 
+For a real Vivado build and board run on the Basys 3, follow `docs/FPGA_RUNBOOK.md`.
+
 ### 5. Generate Plots and LaTeX Tables
 ```bash
 make plots
@@ -151,17 +202,17 @@ make plots
 Generated figures are saved in `paper/figures/` and LaTeX tables in `paper/tables/`.
 
 
-## Reproducing the FIPS 205 results (Phase 0–1)
+## Reproducing the FIPS 205 results in simulation
 
 ```bash
 git submodule update --init                 # PicoRV32
 sudo scripts/bootstrap_ubuntu.sh            # Icarus 14, clang/lld, riscv64 GCC, yosys
 export PATH=/opt/iverilog14/bin:$PATH
-make proof                                  # 5/5 per-instruction proofs
+make proof                                  # 6/6 per-instruction proofs
 scripts/toolchain_matrix.sh                 # Clang/GCC matrix for C1..C4
 scripts/gen_fips205_kat.sh                  # regenerate known-answer data
 CC=clang TAG=run EXTRA="-DSET_LIST=1" scripts/build_fips205_rv32.sh
 scripts/run_fw_sim.sh build/fips205_run/firmware.hex 2000000000   # ~25 min for 128s (S0+S1+S2)
 ```
 
-Results and interpretation: `docs/PHASE0_1_REPORT.md`, data in `experiments/`.
+Results and interpretation: `docs/PHASE0_1_REPORT.md` and `docs/PHASE2_REPORT.md`, data in `experiments/`.

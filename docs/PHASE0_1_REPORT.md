@@ -2,15 +2,17 @@
 
 Status as of this commit. Everything below was produced by scripts in this repository; "measured" means cycle counts from the RTL simulation of the full SoC (PicoRV32 + XSHA256 PCPI), not estimates. No Vivado is available in the authoring environment, so nothing here is a post-place-and-route result.
 
+> **Update (27 December 2026):** this report is a snapshot of Phases 0–1. Vivado, the Basys 3 top level, the board runs (including signing and key generation) and CI have since been completed. See `docs/FPGA_RUNBOOK.md` for the results. Items below marked "done since" were open when this was written.
+
 ## Phase 0 — foundation
 
 | Item | Result |
 |---|---|
 | PicoRV32 dependency | `external/picorv32` is now a real submodule (`.gitmodules`, upstream `YosysHQ/picorv32`, pinned to the recorded gitlink). Previously the gitlink had no `.gitmodules` and the directory was empty. |
-| Simulator | Icarus Verilog 14 (development) is required; apt's v12 cannot compile the testbenches. `scripts/bootstrap_ubuntu.sh` builds a pinned commit; `Dockerfile` and `.github/workflows/ci.yml` use it. **The Dockerfile and the CI workflow have not been run** (no Docker/GitHub runner here); the same steps were run by hand. |
+| Simulator | Icarus Verilog 14 (development) is required; apt's v12 cannot compile the testbenches. `scripts/bootstrap_ubuntu.sh` builds a pinned commit; `Dockerfile` and `.github/workflows/ci.yml` use it. The CI workflow has since run and passed on GitHub; **the Dockerfile has not been run**. |
 | Compiler dependence (roadmap F1) | 8-way matrix, `experiments/cycle_counts/toolchain_matrix.csv`. C4 speed-up ranges 29×–47× purely from compiler/flags (see ROADMAP F1). GCC 13.3 `-O2` reproduces the course report's C3 exactly. |
 | RAM does not fit (roadmap F3) | Fixed. RAM is now `rtl/soc/soc_ram.sv` (inferable block RAM). Yosys 0.33 `synth_xilinx`: SoC = **32 RAMB36E1, 3,848 logic LUTs, 1,883 FFs, 235 CARRY4, 0 DSP** (`experiments/synthesis/soc_artix7_bram_*`). Previously ≈16k LUTs-as-memory. Cycle-exact check: old C1–C4 firmware gives identical results (3,641,825 total cycles, C4 = 439 with Clang -O2). This is a Yosys estimate, not Vivado. |
-| Board | `fpga/basys3/constraints/basys3.xdc` (pins from Digilent's MIT-licensed master XDC). A top-level wrapper with UART is **not written yet**. |
+| Board | `fpga/basys3/constraints/basys3.xdc` (pins from Digilent's MIT-licensed master XDC). The top-level wrapper with UART was written later (`fpga/basys3/fpga_top.sv`). |
 | Reproducible sim | `scripts/run_fw_sim.sh <firmware.hex> [max_cycles]`; the testbench takes `+firmware=` and `+maxcycles=`. |
 
 ## Phase 1 — faithful FIPS 205 workload
@@ -52,7 +54,7 @@ Regression after the SoC change: 5/5 per-instruction RTL proofs pass; old C1–C
 
 ## Not done yet in Phases 0–1
 
-* Vivado synthesis / place-and-route / power and an on-board run (no Vivado or board available in the authoring environment); a board top-level with UART is not written.
-* Signing and key generation on the RTL simulator: they need 100–600M cycles (hours at ~40k cycles/s); verification was used as the workload. They are feasible on the FPGA or Verilator and are planned for Phase 2.
+* *(Done since)* Vivado synthesis / place-and-route, a power estimate, the board top level and the board runs. Power has still not been measured.
+* Signing and key generation on the RTL simulator: they need 100–600M cycles (hours at ~40k cycles/s); verification was used as the workload. *(Done since, on the board, for 128s and 128f.)*
 * GCC S0/S1 for 128f, and 192/256-bit parameter sets.
-* Systematic literature check (roadmap 0.7); CI workflow and Dockerfile have not been executed on a real runner.
+* Systematic literature check (roadmap 0.7); the Dockerfile has not been executed (CI has).
