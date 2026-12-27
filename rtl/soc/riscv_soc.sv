@@ -2,7 +2,9 @@
 
 module riscv_soc #(
     parameter MEM_WORDS = 32768, // 128 KB RAM (0x00000000 - 0x0001ffff)
-    parameter FIRMWARE_HEX = ""
+    parameter FIRMWARE_HEX = "",
+    parameter UART_EN      = 0,    // 1: console writes go to a UART (FPGA); 0: $write (simulation, cycle-identical)
+    parameter UART_CLKS    = 434   // core clock cycles per UART bit
 ) (
     input  logic        clk,
     input  logic        resetn,
@@ -10,7 +12,8 @@ module riscv_soc #(
     output logic        sim_finish,
     output logic        sim_pass,
     output logic [63:0] cycles_out,
-    output logic [63:0] insns_out
+    output logic [63:0] insns_out,
+    output logic        uart_tx
 );
 
     // CPU Memory Bus
@@ -142,7 +145,20 @@ module riscv_soc #(
     wire is_ram  = (mem_addr < 32'h00020000);
     wire is_mmio = (mem_addr >= 32'h80000000 && mem_addr < 32'h80000100);
 
-    wire        bus_access = mem_valid && !mem_ready;
+    // Console UART (FPGA only). A console write is held off (mem_ready stays low) while the UART is busy.
+    wire        uart_busy;
+    wire        console_wr = is_mmio && (|mem_wstrb) && (mem_addr[7:0] == 8'h14);
+    wire        uart_stall = (UART_EN != 0) && console_wr && uart_busy;
+    wire        bus_access = mem_valid && !mem_ready && !uart_stall;
+    generate if (UART_EN != 0) begin : g_uart
+        uart_tx #(.CLKS_PER_BIT(UART_CLKS)) u_uart (
+            .clk(clk), .resetn(resetn),
+            .start(bus_access && console_wr), .data(mem_wdata[7:0]),
+            .busy(uart_busy), .tx(uart_tx));
+    end else begin : g_nouart
+        assign uart_busy = 1'b0;
+        assign uart_tx   = 1'b1;
+    end endgenerate
     wire [31:0] ram_rdata;
     logic [31:0] mmio_rdata;
     logic        sel_ram_q;
@@ -196,7 +212,9 @@ module riscv_soc #(
                             sim_pass   <= (mem_wdata == 32'h00000001);
                         end else if (mem_addr[7:0] == 8'h14) begin
                             // Console output (UART-like character sink)
-                            $write("%c", mem_wdata[7:0]);
+`ifndef SYNTHESIS
+                            if (UART_EN == 0) $write("%c", mem_wdata[7:0]);
+`endif
                         end
                     end
                 end else begin
