@@ -1,0 +1,297 @@
+
+15. Printing statistics.
+
+=== $paramod$1bd294ff933edd236bb72f885caf02acf1c258ea\picorv32_wrapper ===
+
+   Number of wires:                 27
+   Number of wire bits:            409
+   Number of public wires:          27
+   Number of public wire bits:     409
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  1
+     $paramod$64e4abef825cd82e105d12cea55472c6b0515e6d\picorv32      1
+
+=== $paramod$2b1a98bbfacb602a9c2c34cebb0377f0e4c4b1b3\riscv_soc ===
+
+   Number of wires:                256
+   Number of wire bits:           1286
+   Number of public wires:          47
+   Number of public wire bits:     757
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                415
+     $paramod$1bd294ff933edd236bb72f885caf02acf1c258ea\picorv32_wrapper      1
+     $paramod\soc_ram\WORDS=s32'00000000000000001000000000000000\INIT_HEX=t0'      1
+     $paramod\uart_tx\CLKS_PER_BIT=s32'00000000000000000000000110110010      1
+     CARRY4                         22
+     FDRE                          100
+     INV                           105
+     LUT2                           45
+     LUT3                           66
+     LUT4                            5
+     LUT5                            4
+     LUT6                           44
+     MUXF7                          12
+     MUXF8                           6
+     cycle_counter                   1
+     xsha256_pcpi                    1
+     zbb_zknh_pcpi                   1
+
+=== $paramod$64e4abef825cd82e105d12cea55472c6b0515e6d\picorv32 ===
+
+   Number of wires:               1154
+   Number of wire bits:           5397
+   Number of public wires:         153
+   Number of public wire bits:    1284
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               2329
+     CARRY4                         95
+     FDRE                          631
+     FDSE                           10
+     INV                           248
+     LUT1                            3
+     LUT2                          288
+     LUT3                          238
+     LUT4                           91
+     LUT5                          225
+     LUT6                          462
+     MUXF7                          24
+     MUXF8                           2
+     RAM32M                         12
+
+=== $paramod\soc_ram\WORDS=s32'00000000000000001000000000000000\INIT_HEX=t0' ===
+
+   Number of wires:                170
+   Number of wire bits:           5925
+   Number of public wires:           6
+   Number of public wire bits:      85
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 36
+     LUT2                            4
+     RAMB36E1                       32
+
+=== $paramod\uart_tx\CLKS_PER_BIT=s32'00000000000000000000000110110010 ===
+
+   Number of wires:                 68
+   Number of wire bits:            157
+   Number of public wires:           9
+   Number of public wire bits:      36
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 88
+     CARRY4                          4
+     FDRE                           14
+     FDSE                            9
+     INV                            32
+     LUT2                            7
+     LUT3                            7
+     LUT4                            3
+     LUT5                            8
+     LUT6                            4
+
+=== cycle_counter ===
+
+   Number of wires:                 70
+   Number of wire bits:            322
+   Number of public wires:           3
+   Number of public wire bits:      66
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                145
+     CARRY4                         16
+     FDRE                           64
+     INV                            65
+
+=== fpga_top ===
+
+   Number of wires:                 35
+   Number of wire bits:            193
+   Number of public wires:          19
+   Number of public wire bits:     156
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 33
+     $paramod$2b1a98bbfacb602a9c2c34cebb0377f0e4c4b1b3\riscv_soc      1
+     BUFG                            2
+     CARRY4                          2
+     FDRE                            9
+     IBUF                            3
+     INV                             1
+     LUT2                            1
+     LUT6                            2
+     MMCME2_BASE                     1
+     MUXF7                           4
+     MUXF8                           2
+     OBUF                            4
+     SRL16E                          1
+
+=== sha256_constants ===
+
+   Number of wires:                  2
+   Number of wire bits:             38
+   Number of public wires:           2
+   Number of public wire bits:      38
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 32
+     LUT6                           32
+
+=== sha256_core ===
+
+   Number of wires:               1149
+   Number of wire bits:           4149
+   Number of public wires:          52
+   Number of public wire bits:    1183
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               2238
+     CARRY4                         66
+     FDRE                          368
+     FDSE                          408
+     INV                           257
+     LUT2                          260
+     LUT3                          550
+     LUT4                            2
+     LUT5                          256
+     LUT6                           68
+     sha256_constants                1
+     sha256_round                    1
+     sha256_schedule                 1
+
+=== sha256_round ===
+
+   Number of wires:                120
+   Number of wire bits:           1302
+   Number of public wires:          19
+   Number of public wire bits:     608
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                398
+     CARRY4                         24
+     LUT2                           64
+     LUT3                          153
+     LUT4                            1
+     LUT5                           32
+     LUT6                          124
+
+=== sha256_schedule ===
+
+   Number of wires:                809
+   Number of wire bits:           2533
+   Number of public wires:          31
+   Number of public wire bits:     643
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               1922
+     CARRY4                         12
+     FDRE                          516
+     INV                             3
+     LUT2                           19
+     LUT3                           88
+     LUT4                           11
+     LUT5                          196
+     LUT6                         1074
+     MUXF7                           2
+     MUXF8                           1
+
+=== xsha256_pcpi ===
+
+   Number of wires:                174
+   Number of wire bits:            489
+   Number of public wires:          31
+   Number of public wire bits:     297
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                274
+     FDRE                           79
+     INV                            66
+     LUT1                            1
+     LUT2                            5
+     LUT3                           99
+     LUT4                            1
+     LUT5                            6
+     LUT6                           11
+     MUXF7                           4
+     MUXF8                           1
+     sha256_core                     1
+
+=== zbb_zknh_pcpi ===
+
+   Number of wires:                397
+   Number of wire bits:           1813
+   Number of public wires:          32
+   Number of public wire bits:     631
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                713
+     CARRY4                          2
+     FDRE                           33
+     LUT1                           10
+     LUT2                           55
+     LUT3                          131
+     LUT4                           54
+     LUT5                           63
+     LUT6                          210
+     MUXF7                         118
+     MUXF8                          37
+
+=== design hierarchy ===
+
+   fpga_top                          1
+     $paramod$2b1a98bbfacb602a9c2c34cebb0377f0e4c4b1b3\riscv_soc      1
+       $paramod$1bd294ff933edd236bb72f885caf02acf1c258ea\picorv32_wrapper      1
+         $paramod$64e4abef825cd82e105d12cea55472c6b0515e6d\picorv32      1
+       $paramod\soc_ram\WORDS=s32'00000000000000001000000000000000\INIT_HEX=t0'      1
+       $paramod\uart_tx\CLKS_PER_BIT=s32'00000000000000000000000110110010      1
+       cycle_counter                 1
+       xsha256_pcpi                  1
+         sha256_core                 1
+           sha256_constants          1
+           sha256_round              1
+           sha256_schedule           1
+       zbb_zknh_pcpi                 1
+
+   Number of wires:               4431
+   Number of wire bits:          24013
+   Number of public wires:         431
+   Number of public wire bits:    6193
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               8612
+     BUFG                            2
+     CARRY4                        243
+     FDRE                         1814
+     FDSE                          427
+     IBUF                            3
+     INV                           777
+     LUT1                           14
+     LUT2                          748
+     LUT3                         1332
+     LUT4                          168
+     LUT5                          790
+     LUT6                         2031
+     MMCME2_BASE                     1
+     MUXF7                         164
+     MUXF8                          49
+     OBUF                            4
+     RAM32M                         12
+     RAMB36E1                       32
+     SRL16E                          1
+
