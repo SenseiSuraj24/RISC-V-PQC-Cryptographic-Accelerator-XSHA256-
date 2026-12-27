@@ -1,0 +1,9 @@
+FIPS205 verify benchmark start
+RESULT,SLH-DSA-SHA2-128s,S0_sw_midstate,verify,cycles=41379953,insns=10454436,compress_calls=2229,hw_blocks=0,replays=0,fallbacks=0,valid=1
+RESULT,SLH-DSA-SHA2-128s,S2_xsha256_v2,verify,cycles=9686739,insns=2358086,compress_calls=2229,hw_blocks=4387,replays=2158,fallbacks=0,valid=1
+NEGATIVE,SLH-DSA-SHA2-128s,S2_xsha256_v2,tampered_signature_accepted=0
+RESULT,SLH-DSA-SHA2-128s,S1_zbb_zknh,verify,cycles=20434040,insns=5051340,compress_calls=2229,hw_blocks=0,replays=0,fallbacks=0,valid=1
+NEGATIVE,SLH-DSA-SHA2-128s,S1_zbb_zknh,tampered_signature_accepted=0
+RESULT,SLH-DSA-SHA2-128s,S3_xsha256_v3,verify,cycles=6808741,insns=1684618,compress_calls=2229,hw_blocks=2229,replays=0,fallbacks=0,valid=1
+NEGATIVE,SLH-DSA-SHA2-128s,S3_xsha256_v3,tampered_signature_accepted=0
+FIPS205 STATUS: ALL PASS
