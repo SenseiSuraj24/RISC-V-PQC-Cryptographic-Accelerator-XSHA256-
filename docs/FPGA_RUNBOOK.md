@@ -19,7 +19,7 @@ git submodule update --init          # fetches PicoRV32 into external/picorv32
 ```bash
 vivado -mode batch -source fpga/basys3/build.tcl -tclargs fpga/basys3/firmware/selftest.mem
 ```
-It tries 100, 83.3, 66.7, then 50 MHz and stops at the first clock that meets timing, writing `fpga/basys3/out/top.bit`, `fpga/basys3/out/BUILD_RESULT.txt` (the clock to pass to the capture script) and, per clock, `out/<MHz>MHz/{utilization,timing_summary,power}.rpt`. To try specific clocks only: add the dividers, e.g. `-tclargs <image> 120 160` (core MHz = 1000 / (divider/8)).
+It tries 100, 90.9, 83.3, 76.9, 71.4, 66.7, 62.5, 55.6, then 50 MHz and stops at the first clock that meets timing, writing `fpga/basys3/out/top.bit`, `fpga/basys3/out/BUILD_RESULT.txt` (the clock to pass to the capture script) and, per clock, `out/<MHz>MHz/{utilization,timing_summary,power}.rpt`. To try specific clocks only: add the dividers, e.g. `-tclargs <image> 120 160` (core MHz = 1000 / (divider/8)).
 
 **Send back (or commit) `fpga/basys3/out/*/utilization.rpt`, `timing_summary.rpt`, `power.rpt` and `BUILD_RESULT.txt`**: these are the real area / Fmax / power numbers the paper needs.
 

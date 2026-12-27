@@ -4,7 +4,7 @@
 #
 # <firmware.hex>   word-per-line hex image produced by scripts/build_fips205_rv32.sh (build/fips205_<tag>/firmware.hex)
 # core_div_x8      MMCM divider in eighths; core clock = 1000 MHz / (value / 8).
-#                  80 = 100 MHz, 96 = 83.3, 120 = 66.7, 160 = 50 (default list: 80 96 120 160)
+#                  80 = 100 MHz, 88 = 90.9, 96 = 83.3, 104 = 76.9, 112 = 71.4, 120 = 66.7, 128 = 62.5, 144 = 55.6, 160 = 50 (default list tries all, fastest first)
 # The script builds for each divider in turn, writes reports, and stops at the FIRST one that meets
 # timing (WNS >= 0). Outputs go to fpga/basys3/out/<MHz>/ : top.bit, utilization, timing, power reports.
 set script_dir [file dirname [file normalize [info script]]]
@@ -13,7 +13,7 @@ if {$argc < 1} { puts "usage: vivado -mode batch -source build.tcl -tclargs <fir
 set fw [file normalize [lindex $argv 0]]
 if {![file exists $fw]} { puts "ERROR: firmware image $fw not found"; exit 1 }
 set dividers [lrange $argv 1 end]
-if {[llength $dividers] == 0} { set dividers {80 96 120 160} }
+if {[llength $dividers] == 0} { set dividers {80 88 96 104 112 120 128 144 160} }
 
 set part xc7a35tcpg236-1
 set rtl_sv [list \
