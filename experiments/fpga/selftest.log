@@ -1,0 +1,19 @@
+SELFTEST len=0 sw_cycles=18266 s2_cycles=3953 hw_blocks=1 fallbacks=0 digest=e3b0c442 MATCH
+SELFTEST len=3 sw_cycles=18560 s2_cycles=4262 hw_blocks=1 fallbacks=0 digest=647674a2 MATCH
+SELFTEST len=55 sw_cycles=18696 s2_cycles=4398 hw_blocks=1 fallbacks=0 digest=8aa99458 MATCH
+SELFTEST len=56 sw_cycles=35269 s2_cycles=6388 hw_blocks=2 fallbacks=0 digest=ad574708 MATCH
+SELFTEST len=64 sw_cycles=35169 s2_cycles=6280 hw_blocks=2 fallbacks=0 digest=c6ab9724 MATCH
+SELFTEST len=100 sw_cycles=35243 s2_cycles=6354 hw_blocks=2 fallbacks=0 digest=c22e490d MATCH
+SELFTEST len=119 sw_cycles=35266 s2_cycles=6377 hw_blocks=2 fallbacks=0 digest=3d610547 MATCH
+SELFTEST len=120 sw_cycles=51839 s2_cycles=8367 hw_blocks=3 fallbacks=0 digest=1f80156a MATCH
+SELFTEST len=200 sw_cycles=68328 s2_cycles=10273 hw_blocks=4 fallbacks=0 digest=44cae522 MATCH
+CASE backend=0 iv_block cycles=16183
+CASE backend=0 continue_block cycles=16179
+CASE backend=0 midstate_block cycles=16183 replays=0
+CASE backend=1 iv_block cycles=1892
+CASE backend=1 continue_block cycles=1596
+CASE backend=1 midstate_block cycles=2028 replays=1
+CASE backend=3 iv_block cycles=1822
+CASE backend=3 continue_block cycles=667
+CASE backend=3 midstate_block cycles=671 replays=0
+SELFTEST: PASS

@@ -1,0 +1,5 @@
+param_set,backend,op,cycles,instructions,compress_calls,hw_blocks,replays,fallbacks,valid,core_mhz,seconds_at_clock,seconds_host_interval
+SLH-DSA-SHA2-128f,S0_sw_midstate,verify,117202554,29610066,6383,0,0,0,1,50.0,2.3441,2.575
+SLH-DSA-SHA2-128f,S2_xsha256_v2,verify,26440370,6424129,6383,12553,6170,0,1,50.0,0.5288,0.517
+SLH-DSA-SHA2-128f,S1_zbb_zknh,verify,57221503,14137674,6383,0,0,0,1,50.0,1.1444,1.009
+SLH-DSA-SHA2-128f,S3_xsha256_v3,verify,18198988,4495391,6383,6383,0,0,1,50.0,0.364,0.507
