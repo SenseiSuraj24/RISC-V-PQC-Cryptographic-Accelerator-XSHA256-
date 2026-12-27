@@ -1,0 +1,4 @@
+param_set,backend,op,cycles,instructions,compress_calls,hw_blocks,replays,fallbacks,valid,core_mhz,seconds_at_clock,seconds_host_interval
+SLH-DSA-SHA2-128f,S3_xsha256_v3,verify,18199002,4495398,6383,6383,0,0,1,50.0,0.364,0.507
+SLH-DSA-SHA2-128f,S3_xsha256_v3,sign,292135157,72183473,106529,106529,0,0,1,50.0,5.8427,5.581
+SLH-DSA-SHA2-128f,S3_xsha256_v3,keygen,11550672,2846786,4568,4568,0,0,1,50.0,0.231,0.505
