@@ -2,7 +2,7 @@
 
 Goal: replace simulation-only claims with measurements on the real XC7A35T: (1) does it **fit and meet timing** (Vivado), (2) does the **SoC run the firmware correctly on silicon** and give **the same cycle counts as the simulator**, (3) **wall-clock time** of SLH-DSA verify, **sign** and **keygen**, including the full signature checked byte-for-byte against the known-answer signature, (4) **power**.
 
-Everything below is written and was checked in simulation/Yosys here; **it has not yet been run in Vivado or on a board** (the authoring environment had no Vivado and no access to your computer). Expect to fix small Vivado-version details; paste any error and it can be fixed quickly.
+**Status (27 December 2026):** steps 1–3 have been run with Vivado 2017.4 on a Basys 3. The design meets timing at 50 MHz (100, 83.3 and 66.7 MHz do not), and the selftest and all six workloads pass. Logs and CSVs are in `experiments/fpga/`, Vivado reports in `fpga/basys3/out/`. **Power has not been measured**: only Vivado's estimate exists.
 
 ## 0. Prerequisites on your computer
 * Vivado (the script targets 2017.x syntax; newer versions also work) and the Basys 3 USB cable. If Windows does not show a COM port, install the Digilent Adept runtime / cable drivers.
@@ -55,12 +55,14 @@ Capture each with `fpga_run.py --tag <name>`; use `--timeout 3600` for the long 
 | Claim | Status |
 |---|---|
 | SHA-256 instructions are correct (FIPS 180-4) | **Verified**: 6 per-instruction RTL proofs, NIST vectors, S3 proof is mutation-tested |
-| The SLH-DSA software is correct | **Verified**: the vendored library passes NIST ACVP (214/214) on the host; the firmware verifies a real signature and rejects a tampered one on all four backends in RTL simulation |
-| Cycle counts (S0/S1/S2/S3, 128s/128f, Clang/GCC) | **Measured** on the cycle-accurate RTL simulation of the full SoC, with a PC profile; **not yet measured on silicon** (step 3) |
-| 6–8.6× over software, 3–3.8× over standard Zbb/Zknh | **Measured in simulation**. Caveat: the Zbb/Zknh baseline is implemented as a coprocessor with PicoRV32's handshake overhead, which is pessimistic for it; a tighter S1 would narrow the gap. Must be stated in the paper. |
-| Area (about 5.0k LUTs, 2.2k FFs, 32 BRAM) | **Yosys estimate only**; Vivado numbers come from step 1 |
-| Clock frequency, power, wall-clock time | **Unknown** until steps 1–3 |
-| Signing / keygen speed-ups | **Not yet measured** (too long for simulation); step 3 provides them |
+| The SLH-DSA software is correct | **Verified**: the vendored library passes NIST ACVP (214/214) on the host; the firmware verifies a real signature and rejects a tampered one on all four backends in RTL simulation. **On the board**: verify, sign and keygen match the known-answer data on all four backends (128s and 128f); the tampered signature is rejected on S1, S2 and S3 (the prebuilt images skip that test on S0) |
+| Cycle counts (S0/S1/S2/S3, 128s/128f) | **Measured on the board** (Clang images). For `selftest.mem` and `verify_128s.mem`, a Vivado simulation of the same image gives identical counts on every line. The other images were not re-simulated; their verify counts are within 17 cycles of `experiments/fips205/verify_cycles.csv`, which comes from an older firmware build. GCC counts: **simulation only** |
+| 6–8.6× over software, 3–3.8× over standard Zbb/Zknh (verify) | **Board (Clang)**: 6.1× / 3.0× for 128s, 6.4× / 3.1× for 128f. The upper ends (8.6×, 3.8×) are GCC results, **measured in simulation only**. Caveat: the Zbb/Zknh baseline is implemented as a coprocessor with PicoRV32's handshake overhead, which is pessimistic for it; a tighter S1 would narrow the gap. Must be stated in the paper. |
+| Area | **Measured (Vivado, post-route, 50 MHz)**: 4,106 LUTs (19.7%), 2,276 FFs (5.5%), 32 BRAM tiles (64%), 0 DSPs. Replaces the Yosys estimate (about 5.0k LUTs, 2.2k FFs, 32 BRAM) |
+| Clock frequency | **Measured (Vivado)**: 50 MHz meets timing (WNS +2.181 ns); 66.7 MHz misses it (WNS −1.434 ns). Clocks in between were not tried, so this is the highest clock achieved, not Fmax |
+| Wall-clock time | **Measured on the board** at 50 MHz. S3: 128s verify 0.136 s, sign 121.9 s, keygen 14.8 s; 128f verify 0.364 s, sign 5.84 s, keygen 0.231 s. These are cycles / clock; the PC-side interval agrees within 5% for every operation longer than 5 s, and is too coarse to check shorter ones |
+| Power | **Estimate only**: Vivado reports 0.189 W total on-chip (0.116 W dynamic) at medium confidence, without a simulation activity file. Not measured on the board |
+| Signing / keygen speed-ups (S3) | **Measured on the board** (Clang). Sign: 6.6× over S0 and 3.2× over S1 (128s); 6.7× and 3.2× (128f). Keygen: 7.1× and 3.4× (both sets). The S1 caveat above applies |
 | Novelty relative to published work | **Not yet established**: the systematic literature check (roadmap 0.7) is outstanding |
 
-Only items marked Verified or Measured should appear in the paper as results; everything else is a hypothesis until the board run is done.
+Only items marked Verified or Measured should appear in the paper as results, stating whether the figure comes from the board, Vivado or simulation; everything else is an estimate or a hypothesis.
