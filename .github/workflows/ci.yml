@@ -28,9 +28,10 @@ jobs:
           git diff --exit-code software/fips205_rv32/kat_data.h
           CC=clang      TAG=clang_O2 bash scripts/build_fips205_rv32.sh
           CC=riscv64-linux-gnu-gcc TAG=gcc_O2 bash scripts/build_fips205_rv32.sh
-      - name: SoC smoke test (S0 + S2 backends, SHA2-128s verify only, short run)
+      - name: SoC smoke test (S2 backend, SHA2-128s verify and tampered-signature rejection)
         run: |
           export PATH=/opt/iverilog14/bin:$PATH
           CC=clang TAG=smoke EXTRA="-DSET_LIST=1 -DBACKEND_LIST=2 -DBACKEND_CHECK" bash scripts/build_fips205_rv32.sh
-          bash scripts/run_fw_sim.sh build/fips205_smoke/firmware.hex 20000000 | tee smoke.log
+          # two verifies (valid + tampered) at about 10.3M cycles each with BACKEND_CHECK; 30M leaves headroom
+          bash scripts/run_fw_sim.sh build/fips205_smoke/firmware.hex 30000000 | tee smoke.log
           grep -q "FIPS205 STATUS: ALL PASS" smoke.log
