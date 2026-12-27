@@ -1,6 +1,6 @@
 # Phase 2 report: S3 instructions (midstate register, `load2`, byte-swap flag)
 
-All cycle counts are from the RTL simulation of the full SoC (PicoRV32 + XSHA256 + Zbb/Zknh PCPI), one valid SLH-DSA verification per cell, 0 software fallbacks everywhere. Area numbers are Yosys 0.33 `synth_xilinx` estimates, not Vivado results.
+All cycle counts are from the RTL simulation of the full SoC (PicoRV32 + XSHA256 + Zbb/Zknh PCPI), one valid SLH-DSA verification per cell, 0 software fallbacks everywhere. Area numbers in sections 1 to 8 are Yosys 0.33 `synth_xilinx` estimates, not Vivado results. **Board and Vivado results were added later: see section 9.**
 
 ## 1. What was added
 
@@ -62,11 +62,27 @@ Lesson recorded for the paper: report a profile with every end-to-end number, an
 | XSHA256 unit, S3 | 3,050 (+611, +25%) | 1,371 (+293) |
 | Whole SoC with S3 and the Zbb/Zknh baseline | 5,043 | 2,209 (+32 RAMB36E1) |
 
-The 293 extra flip-flops are the 256-bit MID register plus control; the extra LUTs are mostly the 8×32 restore multiplexer. This is acceptable (the XC7A35T has 20,800 LUTs) but it is a clear target if the area budget later matters: a distributed-RAM or write-through MID would remove most of it. Vivado numbers are still outstanding.
+The 293 extra flip-flops are the 256-bit MID register plus control; the extra LUTs are mostly the 8×32 restore multiplexer. This is acceptable (the XC7A35T has 20,800 LUTs) but it is a clear target if the area budget later matters: a distributed-RAM or write-through MID would remove most of it. Vivado numbers are in section 9.
 
 ## 8. Limits and open items
 
 * Software policy: the seed block is detected heuristically (words 8..15 zero); the policy only affects speed, never correctness (classification is by state equality, validated by `BACKEND_CHECK` builds: S3 128s verifies and rejects a tampered signature).
-* Verify only; signing/keygen need 10⁸–10⁹ simulated cycles.
+* Simulation covers verify only; signing and keygen (up to 4 × 10¹⁰ cycles) were run on the board instead, see section 9.
 * Single MID register: a second concurrent seed (e.g. two keys) would thrash it; the software falls back to a one-time replay that re-saves MID.
 * Gate G2 (S3 must reduce per-call cost enough to matter): passed (2.3× per call, 1.4–1.5× end to end).
+
+## 9. Update (27 December 2026): Vivado and board results
+
+Vivado 2017.4 on a Basys 3 (XC7A35T), Clang images. Details, limits and evidence: `docs/FPGA_RUNBOOK.md`, section 5.
+
+| Whole SoC, post-route | Indexed schedule | Sliding-window schedule (current) |
+|---|---|---|
+| Highest clock that met timing | 50 MHz | 83.3 MHz |
+| LUTs / FFs / BRAM tiles / DSPs | 4,106 / 2,276 / 32 / 0 | 3,364 / 2,272 / 32 / 0 |
+| of which the XSHA256 unit (hierarchical report) | 2,214 LUTs / 1,385 FFs | 1,466 LUTs / 1,370 FFs |
+| Workloads run on the board | selftest; verify, sign and keygen for 128s and 128f | selftest, 128s verify |
+
+* **Verify:** the board gives the same cycle counts as a simulation of the same image (compared for the selftest and 128s verify). The counts in section 4 come from an older firmware build and differ by up to 17 cycles.
+* **Sign and keygen (indexed schedule, 50 MHz):** S3 is 6.6× (128s) and 6.7× (128f) faster than software for signing and 7.1× for keygen; against Zbb/Zknh it is 3.2× and 3.4×.
+* **GCC results** in section 4 remain simulation only.
+* Yosys and Vivado LUT counts are not directly comparable.
