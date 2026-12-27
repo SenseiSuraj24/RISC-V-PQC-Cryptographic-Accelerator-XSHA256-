@@ -1,0 +1,4 @@
+core_mhz=50.0
+wns_ns=2.181
+whs_ns=0.040
+bit=fpga/basys3/out/50.0MHz/top.bit

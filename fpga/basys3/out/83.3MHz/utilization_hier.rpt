@@ -1,7 +1,7 @@
 Copyright 1986-2017 Xilinx, Inc. All Rights Reserved.
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2017.4 (win64) Build 2086221 Fri Dec 15 20:55:39 MST 2017
-| Date         : Sun Dec 27 11:57:11 2026
+| Date         : Sun Dec 27 13:56:18 2026
 | Host         : (redacted) running 64-bit major release  (build 9200)
 | Command      : report_utilization -hierarchical -file fpga/basys3/out/83.3MHz/utilization_hier.rpt
 | Design       : fpga_top
@@ -21,23 +21,22 @@ Table of Contents
 +--------------------+------------------+------------+------------+---------+------+------+--------+--------+--------------+
 |      Instance      |      Module      | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | DSP48 Blocks |
 +--------------------+------------------+------------+------------+---------+------+------+--------+--------+--------------+
-| fpga_top           |            (top) |       4171 |       4123 |      48 |    0 | 2398 |     32 |      0 |            0 |
-|   (fpga_top)       |            (top) |          9 |          9 |       0 |    0 |   12 |      0 |      0 |            0 |
-|   u_soc            |        riscv_soc |       4162 |       4114 |      48 |    0 | 2386 |     32 |      0 |            0 |
-|     (u_soc)        |        riscv_soc |         18 |         18 |       0 |    0 |  100 |      0 |      0 |            0 |
-|     g_uart.u_uart  |          uart_tx |         27 |         27 |       0 |    0 |   24 |      0 |      0 |            0 |
-|     u_cpu          | picorv32_wrapper |       1811 |       1763 |      48 |    0 |  668 |      0 |      0 |            0 |
+| fpga_top           |            (top) |       3364 |       3316 |      48 |    0 | 2272 |     32 |      0 |            0 |
+|   (fpga_top)       |            (top) |         10 |         10 |       0 |    0 |   12 |      0 |      0 |            0 |
+|   u_soc            |        riscv_soc |       3354 |       3306 |      48 |    0 | 2260 |     32 |      0 |            0 |
+|     (u_soc)        |        riscv_soc |         17 |         17 |       0 |    0 |  100 |      0 |      0 |            0 |
+|     g_uart.u_uart  |          uart_tx |         24 |         24 |       0 |    0 |   24 |      0 |      0 |            0 |
+|     u_cpu          | picorv32_wrapper |       1821 |       1773 |      48 |    0 |  669 |      0 |      0 |            0 |
 |       (u_cpu)      | picorv32_wrapper |         11 |         11 |       0 |    0 |    0 |      0 |      0 |            0 |
-|       u_picorv32   |         picorv32 |       1800 |       1752 |      48 |    0 |  668 |      0 |      0 |            0 |
+|       u_picorv32   |         picorv32 |       1810 |       1762 |      48 |    0 |  669 |      0 |      0 |            0 |
 |     u_cycles       |    cycle_counter |          1 |          1 |       0 |    0 |   64 |      0 |      0 |            0 |
 |     u_ram          |          soc_ram |         16 |         16 |       0 |    0 |    0 |     32 |      0 |            0 |
-|     u_xsha256      |     xsha256_pcpi |       2281 |       2281 |       0 |    0 | 1497 |      0 |      0 |            0 |
-|       (u_xsha256)  |     xsha256_pcpi |          5 |          5 |       0 |    0 |   80 |      0 |      0 |            0 |
-|       u_core       |      sha256_core |       2276 |       2276 |       0 |    0 | 1417 |      0 |      0 |            0 |
-|         (u_core)   |      sha256_core |        629 |        629 |       0 |    0 |  859 |      0 |      0 |            0 |
-|         u_round    |     sha256_round |        388 |        388 |       0 |    0 |    0 |      0 |      0 |            0 |
-|         u_schedule |  sha256_schedule |       1260 |       1260 |       0 |    0 |  558 |      0 |      0 |            0 |
-|     u_zbb_zknh     |    zbb_zknh_pcpi |          8 |          8 |       0 |    0 |   33 |      0 |      0 |            0 |
+|     u_xsha256      |     xsha256_pcpi |       1466 |       1466 |       0 |    0 | 1370 |      0 |      0 |            0 |
+|       (u_xsha256)  |     xsha256_pcpi |          3 |          3 |       0 |    0 |   78 |      0 |      0 |            0 |
+|       u_core       |      sha256_core |       1463 |       1463 |       0 |    0 | 1292 |      0 |      0 |            0 |
+|         (u_core)   |      sha256_core |        928 |        928 |       0 |    0 |  776 |      0 |      0 |            0 |
+|         u_schedule |  sha256_schedule |        535 |        535 |       0 |    0 |  516 |      0 |      0 |            0 |
+|     u_zbb_zknh     |    zbb_zknh_pcpi |          9 |          9 |       0 |    0 |   33 |      0 |      0 |            0 |
 +--------------------+------------------+------------+------------+---------+------+------+--------+--------+--------------+
 * Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
 
