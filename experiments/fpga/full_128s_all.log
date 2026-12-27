@@ -1,0 +1,14 @@
+FIPS205 verify benchmark start
+RESULT,SLH-DSA-SHA2-128s,S0_sw_midstate,verify,cycles=41379957,insns=10454437,compress_calls=2229,hw_blocks=0,replays=0,fallbacks=0,valid=1
+RESULT,SLH-DSA-SHA2-128s,S0_sw_midstate,sign,cycles=40505051244,insns=10235272592,compress_calls=2218199,hw_blocks=0,replays=0,fallbacks=0,valid=1
+RESULT,SLH-DSA-SHA2-128s,S0_sw_midstate,keygen,cycles=5273018489,insns=1332300971,compress_calls=292352,hw_blocks=0,replays=0,fallbacks=0,valid=1
+RESULT,SLH-DSA-SHA2-128s,S2_xsha256_v2,verify,cycles=9686743,insns=2358087,compress_calls=2229,hw_blocks=4387,replays=2158,fallbacks=0,valid=1
+RESULT,SLH-DSA-SHA2-128s,S2_xsha256_v2,sign,cycles=8978970167,insns=2180791212,compress_calls=2218199,hw_blocks=4404139,replays=2185940,fallbacks=0,valid=1
+RESULT,SLH-DSA-SHA2-128s,S2_xsha256_v2,keygen,cycles=1117840557,insns=270717541,compress_calls=292352,hw_blocks=580094,replays=287742,fallbacks=0,valid=1
+RESULT,SLH-DSA-SHA2-128s,S1_zbb_zknh,verify,cycles=20434044,insns=5051341,compress_calls=2229,hw_blocks=0,replays=0,fallbacks=0,valid=1
+RESULT,SLH-DSA-SHA2-128s,S1_zbb_zknh,sign,cycles=19660635241,insns=4858358216,compress_calls=2218199,hw_blocks=0,replays=0,fallbacks=0,valid=1
+RESULT,SLH-DSA-SHA2-128s,S1_zbb_zknh,keygen,cycles=2525786745,insns=623639723,compress_calls=292352,hw_blocks=0,replays=0,fallbacks=0,valid=1
+RESULT,SLH-DSA-SHA2-128s,S3_xsha256_v3,verify,cycles=6808729,insns=1684613,compress_calls=2229,hw_blocks=2229,replays=0,fallbacks=0,valid=1
+RESULT,SLH-DSA-SHA2-128s,S3_xsha256_v3,sign,cycles=6097128107,insns=1506854524,compress_calls=2218199,hw_blocks=2218199,replays=0,fallbacks=0,valid=1
+RESULT,SLH-DSA-SHA2-128s,S3_xsha256_v3,keygen,cycles=738166008,insns=181923800,compress_calls=292352,hw_blocks=292352,replays=0,fallbacks=0,valid=1
+FIPS205 STATUS: ALL PASS
