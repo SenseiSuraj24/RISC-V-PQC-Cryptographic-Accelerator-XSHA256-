@@ -7,13 +7,14 @@ that is why one source is fixed per row. Rows missing on the board are shown as 
 import csv, os, sys
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "experiments", "fpga")
 SOURCES = ["full_128s_all.csv", "full_128f_all.csv", "p3_full_128f.csv", "p3_full_128s.csv",
-           "p3_verify_128s.csv", "p3_verify_128f.csv"]
+           "p3_full_128s_s4.csv", "p3_verify_128s.csv", "p3_verify_128f.csv"]
 BK = [("S0_sw_midstate", "S0 software"), ("S1_zbb_zknh", "S1 Zbb/Zknh"), ("S2_xsha256_v2", "S2 XSHA256"),
       ("S3_xsha256_v3", "S3 +midstate"), ("S4_slh_block", "S4 +block asm"), ("S5_slh_chain", "S5 +chain")]
 OPS = ["verify", "sign", "keygen"]
 SETS = ["SLH-DSA-SHA2-128s", "SLH-DSA-SHA2-128f"]
 data = {}
 for f in SOURCES:
+    if not os.path.exists(os.path.join(root, f)): continue   # board run not done yet
     for r in csv.DictReader(open(os.path.join(root, f))):
         k = (r["param_set"], r["backend"], r["op"])
         if k not in data and r["valid"] == "1" and r["fallbacks"] == "0":
