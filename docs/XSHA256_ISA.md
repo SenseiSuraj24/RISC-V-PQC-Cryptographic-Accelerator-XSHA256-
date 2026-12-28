@@ -4,7 +4,7 @@
 The XSHA256 extension is a private cryptographic instruction set extension for RISC-V RV32I cores (specifically targeting PicoRV32 via the Pico Co-Processor Interface, PCPI).
 It accelerates the SHA-256 cryptographic hash function (NIST FIPS 180-4) by executing the SHA-256 message schedule expansion and compression datapath in dedicated hardware.
 
-All instructions use the standard RISC-V `custom-0` opcode space (`opcode = 7'b0001011` / `0x0B`).
+The SHA-256 instructions use the standard RISC-V `custom-0` opcode space (`opcode = 7'b0001011` / `0x0B`). The SLH-DSA engine instructions (section 5) use `custom-1` (`opcode = 7'b0101011` / `0x2B`).
 
 ## 2. Canonical Instruction Encoding Table
 
@@ -39,3 +39,15 @@ All instructions use the standard RISC-V `custom-0` opcode space (`opcode = 7'b0
   $$W[t+16] = \sigma_1(W[t+14]) + W[t+9] + \sigma_0(W[t+1]) + W[t]$$
 - Software is freed from calculating the 48 extended words in software, drastically reducing instruction count and memory register pressure.
 
+## 5. SLH-DSA Engine Instructions (S4 and S5)
+These use the `custom-1` opcode (`0101011` / `0x2B`) and the same R-type format. RTL: `rtl/pcpi/slh_engine.sv`.
+
+| Instruction | funct3 | funct7 | rs1 | rs2 | rd | Hardware Action |
+|:---|:---|:---|:---|:---|:---|:---|
+| `slh.adrs` | `000` | `[1:0]` = index 0 to 2, `[2]` = byte-swap | word | word (unused for index 2) | reserved (x0) | Writes the 22-byte compressed address: words 0 and 1, 2 and 3, then 4. |
+| `slh.msg` | `001` | `[1:0]` = index 0 to 3, `[2]` = byte-swap | word | word | reserved (x0) | Writes message words M[2 × index] and M[2 × index + 1]. |
+| `slh.go` | `010` | `[1]` = 32-byte message (H) | first hash address | number of steps | reserved (x0) | Runs that many chained hashes, adding 1 to the hash address each step. The CPU waits. One step takes 87 cycles; 0 steps leaves the message unchanged. |
+| `slh.out` | `011` | `[0]` = byte-swap | word index 0 to 3 | reserved (x0) | result word | Reads one word of the 16-byte result. |
+
+- MID must hold the PK.seed chaining value before `slh.go` (`sha256.savemid`). The engine does not change MID, but it does overwrite the core's hash state.
+- S4 uses one `slh.go` per hash; S5 uses one per WOTS+ chain. Only n = 16 (128s and 128f) is supported.
