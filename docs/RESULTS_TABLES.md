@@ -8,41 +8,41 @@ All rows: measured on the Basys 3, `valid=1`, `fallbacks=0`. n/a = not run on th
 
 | operation | S0 software | S1 Zbb/Zknh | S2 XSHA256 | S3 +midstate | S4 +block asm | S5 +chain |
 |---|---|---|---|---|---|---|
-| verify | 41,379,957 | 20,434,044 | 9,686,743 | 6,808,729 | 1,464,411 | 1,200,682 |
-| sign | 40,505,051,244 | 19,660,635,241 | 8,978,970,167 | 6,097,128,107 | n/a | 701,126,100 |
-| keygen | 5,273,018,489 | 2,525,786,745 | 1,117,840,557 | 738,166,008 | n/a | 75,364,974 |
+| verify | 41,379,957 | 20,434,044 | 9,686,743 | 6,808,729 | 1,464,382 | 1,200,682 |
+| sign | 40,505,051,244 | 19,660,635,241 | 8,978,970,167 | 6,097,128,107 | 971,015,722 | 701,126,100 |
+| keygen | 5,273,018,489 | 2,525,786,745 | 1,117,840,557 | 738,166,008 | 113,928,814 | 75,364,974 |
 
 ### Retired instructions (CPU work, excludes time waiting for the accelerator)
 
 | operation | S0 software | S1 Zbb/Zknh | S2 XSHA256 | S3 +midstate | S4 +block asm | S5 +chain |
 |---|---|---|---|---|---|---|
-| verify | 10,454,437 | 5,051,341 | 2,358,087 | 1,684,613 | 319,386 | 254,968 |
-| sign | 10,235,272,592 | 4,858,358,216 | 2,180,791,212 | 1,506,854,524 | n/a | 131,098,055 |
-| keygen | 1,332,300,971 | 623,639,723 | 270,717,541 | 181,923,800 | n/a | 12,864,201 |
+| verify | 10,454,437 | 5,051,341 | 2,358,087 | 1,684,613 | 319,378 | 254,968 |
+| sign | 10,235,272,592 | 4,858,358,216 | 2,180,791,212 | 1,506,854,524 | 197,315,766 | 131,098,055 |
+| keygen | 1,332,300,971 | 623,639,723 | 270,717,541 | 181,923,800 | 22,325,961 | 12,864,201 |
 
 ### Cycles per instruction (accelerator waits push this up)
 
 | operation | S0 software | S1 Zbb/Zknh | S2 XSHA256 | S3 +midstate | S4 +block asm | S5 +chain |
 |---|---|---|---|---|---|---|
 | verify | 3.96 | 4.05 | 4.11 | 4.04 | 4.59 | 4.71 |
-| sign | 3.96 | 4.05 | 4.12 | 4.05 | n/a | 5.35 |
-| keygen | 3.96 | 4.05 | 4.13 | 4.06 | n/a | 5.86 |
+| sign | 3.96 | 4.05 | 4.12 | 4.05 | 4.92 | 5.35 |
+| keygen | 3.96 | 4.05 | 4.13 | 4.06 | 5.10 | 5.86 |
 
 ### Speed-up in cycles over S0 software / over S1 Zbb/Zknh
 
 | operation | S1 Zbb/Zknh | S2 XSHA256 | S3 +midstate | S4 +block asm | S5 +chain |
 |---|---|---|---|---|---|
 | verify | 2.0x / 1.0x | 4.3x / 2.1x | 6.1x / 3.0x | 28.3x / 14.0x | 34.5x / 17.0x |
-| sign | 2.1x / 1.0x | 4.5x / 2.2x | 6.6x / 3.2x | n/a / n/a | 57.8x / 28.0x |
-| keygen | 2.1x / 1.0x | 4.7x / 2.3x | 7.1x / 3.4x | n/a / n/a | 70.0x / 33.5x |
+| sign | 2.1x / 1.0x | 4.5x / 2.2x | 6.6x / 3.2x | 41.7x / 20.2x | 57.8x / 28.0x |
+| keygen | 2.1x / 1.0x | 4.7x / 2.3x | 7.1x / 3.4x | 46.3x / 22.2x | 70.0x / 33.5x |
 
 ### Wall-clock seconds at the clock of the run that produced the row
 
 | operation | S0 software | S1 Zbb/Zknh | S2 XSHA256 | S3 +midstate | S4 +block asm | S5 +chain |
 |---|---|---|---|---|---|---|
 | verify | 0.828 (50.0 MHz) | 0.409 (50.0 MHz) | 0.194 (50.0 MHz) | 0.136 (50.0 MHz) | 0.016 (90.9 MHz) | 0.013 (90.9 MHz) |
-| sign | 810.101 (50.0 MHz) | 393.213 (50.0 MHz) | 179.579 (50.0 MHz) | 121.943 (50.0 MHz) | n/a | 7.712 (90.9 MHz) |
-| keygen | 105.460 (50.0 MHz) | 50.516 (50.0 MHz) | 22.357 (50.0 MHz) | 14.763 (50.0 MHz) | n/a | 0.829 (90.9 MHz) |
+| sign | 810.101 (50.0 MHz) | 393.213 (50.0 MHz) | 179.579 (50.0 MHz) | 121.943 (50.0 MHz) | 10.681 (90.9 MHz) | 7.712 (90.9 MHz) |
+| keygen | 105.460 (50.0 MHz) | 50.516 (50.0 MHz) | 22.357 (50.0 MHz) | 14.763 (50.0 MHz) | 1.253 (90.9 MHz) | 0.829 (90.9 MHz) |
 
 ## SLH-DSA-SHA2-128f
 
@@ -120,7 +120,9 @@ All rows: measured on the Basys 3, `valid=1`, `fallbacks=0`. n/a = not run on th
 | SLH-DSA-SHA2-128s | S3_xsha256_v3 | keygen | full_128s_all.csv |
 | SLH-DSA-SHA2-128s | S3_xsha256_v3 | sign | full_128s_all.csv |
 | SLH-DSA-SHA2-128s | S3_xsha256_v3 | verify | full_128s_all.csv |
-| SLH-DSA-SHA2-128s | S4_slh_block | verify | p3_verify_128s.csv |
+| SLH-DSA-SHA2-128s | S4_slh_block | keygen | p3_full_128s_s4.csv |
+| SLH-DSA-SHA2-128s | S4_slh_block | sign | p3_full_128s_s4.csv |
+| SLH-DSA-SHA2-128s | S4_slh_block | verify | p3_full_128s_s4.csv |
 | SLH-DSA-SHA2-128s | S5_slh_chain | keygen | p3_full_128s.csv |
 | SLH-DSA-SHA2-128s | S5_slh_chain | sign | p3_full_128s.csv |
 | SLH-DSA-SHA2-128s | S5_slh_chain | verify | p3_full_128s.csv |
