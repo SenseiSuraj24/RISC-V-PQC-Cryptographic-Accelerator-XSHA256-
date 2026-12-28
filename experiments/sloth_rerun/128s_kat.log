@@ -1,0 +1,51 @@
+[GPIO] 00 x          0
+
+[RESET]	   ______        __  __ __
+	  / __/ /  ___  / /_/ // /  SLotH Accelerator Test 2024/05
+	 _\ \/ /__/ _ \/ __/ _  /   SLH-DSA / FIPS 205 ipd
+	/___/____/\___/\__/_//_/    markku-juhani.saarinen@tuni.fi
+
+[INFO]	=== Basic health test ===
+[TICK] 8994 2856 0
+[TICK] 9769 3160 11
+[CLK]	775	sha256_compress()
+[PASS]	sha256 ( chk= 55F39AFA )
+[TICK] 16659 6246 11
+[TICK] 18121 6816 11
+[CLK]	1462	sha512_compress()
+[PASS]	sha512 ( chk= 1F59A287 )
+[TICK] 28907 11847 11
+[TICK] 30374 12428 11
+[CLK]	1467	keccak_f1600()
+[PASS]	shake256 ( chk= 07C97065 )
+
+[INFO]	=== Testbench ===
+[INFO]	SLH-DSA-SHA2-128s
+[INFO]	kat test count = 0
+[TICK] 220117 87693 11
+[TICK] 23098789 6870936 2817035
+[CLK]	SLH-DSA-SHA2-128s 22878672 slh_keygen()
+[STK]	SLH-DSA-SHA2-128s 3156 slh_keygen()
+[PASS]	sk ( chk= 8627D031 )
+[TICK] 23267649 6933280 2817035
+[TICK] 213869945 65327415 24311684
+[CLK]	SLH-DSA-SHA2-128s 190602296 slh_sign()
+[STK]	SLH-DSA-SHA2-128s 3380 slh_sign()
+[PASS]	sm ( chk= 7FFFF721 )
+[TICK] 214843078 65811612 24311684
+[TICK] 215115272 65900265 24332772
+[CLK]	SLH-DSA-SHA2-128s 272194 slh_verify()
+[STK]	SLH-DSA-SHA2-128s 3284 slh_verify()
+[PASS]	slh_verify() flip bit = 44901
+[PASS]	All tests ok.
+
+UART Test. Press x to exit.
+GPIO 0xAA
+UART 0x78 x
+
+
+exit()
+
+[**TRAP**]  215466852
+- rtl/sim_tb.v:36: Verilog $finish
+exit 0
