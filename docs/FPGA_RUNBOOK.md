@@ -77,3 +77,31 @@ Capture each with `fpga_run.py --tag <name>`; use `--timeout 3600` for the long 
 | Novelty relative to published work | **Not yet established**: the systematic literature check (roadmap 0.7) is outstanding |
 
 Only items marked Verified or Measured should appear in the paper as results, stating whether the figure comes from the board, Vivado or simulation; everything else is an estimate or a hypothesis.
+
+## 6. Work needed on your computer for the paper (everything else is already prepared)
+
+### 6.1 Board power (15 minutes, no Vivado)
+Vivado's 0.19 W is an estimate. For a measurement use a USB power meter (inline between the PC and the Basys 3 USB port; any meter that shows mA) and read the current in three states: (a) board powered, FPGA not configured (programming erased, or power-cycle), (b) bitstream loaded, firmware finished (idle at the end of a run), (c) firmware running a long job (`p3_full_128s` S5 signing runs about 8 s; loop it by pressing btnC repeatedly or use `full_128s_all` which runs for minutes). Report (c) minus (b) as the dynamic power of the run and note the meter's resolution. The USB 5 V supply feeds the regulators, so what you read is board input power, not core power; say so in the paper.
+
+### 6.2 Fill the S4 cells of the results table (1 hour)
+```bash
+git pull
+vivado -mode batch -source fpga/basys3/build.tcl -tclargs fpga/basys3/firmware/p3_full_128s_s4.mem 88
+vivado -mode batch -source fpga/basys3/program.tcl
+python scripts/fpga_run.py --port COM5 --mhz 90.9 --tag p3_full_128s_s4 --timeout 600
+```
+(The number after the image is the clock divider: `88` = 90.9 MHz, the clock that met timing for this design. Core MHz = 8000 / divider.) Expected: about 1G cycles for sign, valid=1 on all three lines. Then regenerate the tables: `python3 scripts/make_results_tables.py > docs/RESULTS_TABLES.md` (the new CSV must be listed in `SOURCES` in that script).
+
+### 6.3 Area per ladder level (3-4 builds, about 15 minutes each, area only)
+The firmware does not matter for area, use any image. Timing may fail at the chosen clock; that is fine, the utilization report is written before the timing check (the script then ends with "no clock met timing", ignore that).
+```bash
+# Windows cmd: set FPGA_DEFS=NO_XSHA NO_ZK  &  set FPGA_TAG=L0  &  vivado ...   (PowerShell: $env:FPGA_DEFS="NO_XSHA NO_ZK")
+FPGA_TAG=L0 FPGA_DEFS="NO_XSHA NO_ZK"    vivado -mode batch -source fpga/basys3/build.tcl -tclargs fpga/basys3/firmware/selftest.mem 96
+FPGA_TAG=L1 FPGA_DEFS="NO_XSHA"          vivado -mode batch -source fpga/basys3/build.tcl -tclargs fpga/basys3/firmware/selftest.mem 96
+FPGA_TAG=L2 FPGA_DEFS="NO_ZK NO_ENGINE"  vivado -mode batch -source fpga/basys3/build.tcl -tclargs fpga/basys3/firmware/selftest.mem 96
+FPGA_TAG=L5 FPGA_DEFS="NO_ZK"            vivado -mode batch -source fpga/basys3/build.tcl -tclargs fpga/basys3/firmware/selftest.mem 96
+```
+Send back `fpga/basys3/out/L*/*/utilization.rpt` (and `timing_summary.rpt` if you want the clock per level). The Yosys estimates to compare against are in `experiments/synthesis/ladder_area_yosys.csv`.
+
+### 6.4 Re-measure SLotH on your machine (1 hour; replaces published numbers)
+This could not be run in the authoring environment. In a separate folder: `git clone https://github.com/slh-dsa/sloth`, install Verilator and a RISC-V GCC (`riscv64-unknown-elf-` or `riscv64-linux-gnu-` via `make XCHAIN=...`), read its README for the SHA2-128 test selection, run `make veri`, and send the cycle lines for SLH-DSA-SHA2-128s/128f keygen, sign, verify. That gives an apples-to-apples row for `docs/RELATED_WORK.md` and also their CPI.
