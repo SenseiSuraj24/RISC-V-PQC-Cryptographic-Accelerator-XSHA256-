@@ -1,6 +1,6 @@
 # Phase 3 report: SLH-DSA block assembler (S4) and WOTS+ chain engine (S5)
 
-**Status: simulation and Yosys only. Not yet built in Vivado, not yet run on the board. Local branch `phase3-local`, not pushed.**
+**Status: simulation and Yosys only. Not yet built in Vivado and not yet run on the board.**
 
 ## 1. Why
 After S3 the hash itself was only about 15–25% of the time: the profile (`experiments/fips205/profile_s3_128s_clang.txt`) put 46% in `memcpy`, 24% in the compression dispatcher and 10% in `memset`. The library assembles every F/PRF/H input byte by byte (22-byte compressed address, message, 0x80, zeros, length) and each WOTS+ chain step repeats this. A faster hash instruction cannot fix that; the block assembly has to move into hardware.
