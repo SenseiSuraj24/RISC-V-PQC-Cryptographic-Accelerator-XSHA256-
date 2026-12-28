@@ -1,0 +1,515 @@
+Copyright 1986-2017 Xilinx, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2017.4 (win64) Build 2086221 Fri Dec 15 20:55:39 MST 2017
+| Date         : Mon Dec 28 12:10:47 2026
+| Host         : (removed) running 64-bit major release  (build 9200)
+| Command      : report_timing -file fpga/basys3/out/100.0MHz/timing_worst.rpt -max_paths 5 -nworst 1 -sort_by slack
+| Design       : fpga_top
+| Device       : 7a35t-cpg236
+| Speed File   : -1  PRODUCTION 1.20 2017-11-01
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (VIOLATED) :        -0.788ns  (required time - arrival time)
+  Source:                 u_soc/u_xsha256/u_core/round_ctr_reg[2]_replica/C
+                            (rising edge-triggered cell FDRE clocked by core_clk_unbuf  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_soc/u_xsha256/u_core/h0_reg[27]/D
+                            (rising edge-triggered cell FDSE clocked by core_clk_unbuf  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             core_clk_unbuf
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (core_clk_unbuf rise@10.000ns - core_clk_unbuf rise@0.000ns)
+  Data Path Delay:        10.747ns  (logic 5.116ns (47.602%)  route 5.631ns (52.398%))
+  Logic Levels:           15  (CARRY4=8 LUT2=1 LUT3=2 LUT5=2 LUT6=2)
+  Clock Path Skew:        -0.042ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    -1.552ns = ( 8.448 - 10.000 ) 
+    Source Clock Delay      (SCD):    -0.947ns
+    Clock Pessimism Removal (CPR):    0.564ns
+  Clock Uncertainty:      0.074ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Discrete Jitter          (DJ):    0.129ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock core_clk_unbuf rise edge)
+                                                      0.000     0.000 r  
+    W5                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    W5                   IBUF (Prop_ibuf_I_O)         1.458     1.458 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           1.233     2.691    clk_IBUF
+    MMCME2_ADV_X1Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -6.961    -4.269 r  u_mmcm/CLKOUT0
+                         net (fo=1, routed)           1.661    -2.608    core_clk_unbuf
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.096    -2.512 r  u_bufg/O
+                         net (fo=3057, routed)        1.565    -0.947    u_soc/u_xsha256/u_core/core_clk
+    SLICE_X43Y7          FDRE                                         r  u_soc/u_xsha256/u_core/round_ctr_reg[2]_replica/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X43Y7          FDRE (Prop_fdre_C_Q)         0.456    -0.491 r  u_soc/u_xsha256/u_core/round_ctr_reg[2]_replica/Q
+                         net (fo=21, routed)          1.051     0.561    u_soc/u_xsha256/u_core/round_ctr_reg_n_0_[2]_repN
+    SLICE_X46Y8          LUT6 (Prop_lut6_I2_O)        0.124     0.685 r  u_soc/u_xsha256/u_core/g0_b8/O
+                         net (fo=3, routed)           0.404     1.089    u_soc/u_xsha256/u_core/u_schedule/out[8]
+    SLICE_X45Y8          LUT3 (Prop_lut3_I0_O)        0.124     1.213 r  u_soc/u_xsha256/u_core/u_schedule/a[19]_i_35/O
+                         net (fo=1, routed)           0.628     1.840    u_soc/u_xsha256/u_core/u_schedule/a[19]_i_35_n_0
+    SLICE_X41Y8          CARRY4 (Prop_carry4_DI[1]_CO[3])
+                                                      0.507     2.347 r  u_soc/u_xsha256/u_core/u_schedule/a_reg[19]_i_31/CO[3]
+                         net (fo=1, routed)           0.000     2.347    u_soc/u_xsha256/u_core/u_schedule/a_reg[19]_i_31_n_0
+    SLICE_X41Y9          CARRY4 (Prop_carry4_CI_O[1])
+                                                      0.334     2.681 r  u_soc/u_xsha256/u_core/u_schedule/a_reg[23]_i_31/O[1]
+                         net (fo=2, routed)           0.668     3.349    u_soc/u_xsha256/u_core/u_schedule_n_177
+    SLICE_X40Y2          LUT5 (Prop_lut5_I0_O)        0.303     3.652 r  u_soc/u_xsha256/u_core/a[19]_i_21/O
+                         net (fo=2, routed)           0.650     4.302    u_soc/u_xsha256/u_core/a[19]_i_21_n_0
+    SLICE_X40Y6          LUT6 (Prop_lut6_I0_O)        0.124     4.426 r  u_soc/u_xsha256/u_core/a[19]_i_25/O
+                         net (fo=1, routed)           0.000     4.426    u_soc/u_xsha256/u_core/a[19]_i_25_n_0
+    SLICE_X40Y6          CARRY4 (Prop_carry4_S[2]_CO[3])
+                                                      0.398     4.824 r  u_soc/u_xsha256/u_core/a_reg[19]_i_15/CO[3]
+                         net (fo=1, routed)           0.000     4.824    u_soc/u_xsha256/u_core/a_reg[19]_i_15_n_0
+    SLICE_X40Y7          CARRY4 (Prop_carry4_CI_O[2])
+                                                      0.239     5.063 r  u_soc/u_xsha256/u_core/a_reg[23]_i_15/O[2]
+                         net (fo=3, routed)           0.647     5.711    u_soc/u_xsha256/u_core/u_round/p_1_in[18]
+    SLICE_X36Y4          LUT5 (Prop_lut5_I4_O)        0.302     6.013 r  u_soc/u_xsha256/u_core/a[19]_i_3/O
+                         net (fo=2, routed)           0.481     6.494    u_soc/u_xsha256/u_core/a[19]_i_3_n_0
+    SLICE_X37Y6          CARRY4 (Prop_carry4_DI[3]_CO[3])
+                                                      0.385     6.879 r  u_soc/u_xsha256/u_core/a_reg[19]_i_2/CO[3]
+                         net (fo=1, routed)           0.000     6.879    u_soc/u_xsha256/u_core/a_reg[19]_i_2_n_0
+    SLICE_X37Y7          CARRY4 (Prop_carry4_CI_O[1])
+                                                      0.334     7.213 r  u_soc/u_xsha256/u_core/a_reg[23]_i_2/O[1]
+                         net (fo=2, routed)           0.443     7.655    u_soc/u_xsha256/u_core/next_a[21]
+    SLICE_X38Y8          LUT2 (Prop_lut2_I1_O)        0.303     7.958 r  u_soc/u_xsha256/u_core/h0[23]_i_5/O
+                         net (fo=1, routed)           0.000     7.958    u_soc/u_xsha256/u_core/h0[23]_i_5_n_0
+    SLICE_X38Y8          CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.533     8.491 r  u_soc/u_xsha256/u_core/h0_reg[23]_i_2/CO[3]
+                         net (fo=1, routed)           0.000     8.491    u_soc/u_xsha256/u_core/h0_reg[23]_i_2_n_0
+    SLICE_X38Y9          CARRY4 (Prop_carry4_CI_O[3])
+                                                      0.315     8.806 r  u_soc/u_xsha256/u_core/h0_reg[27]_i_2/O[3]
+                         net (fo=1, routed)           0.659     9.466    u_soc/u_xsha256/u_core/h0_reg[27]_i_2_n_4
+    SLICE_X39Y9          LUT3 (Prop_lut3_I2_O)        0.335     9.801 r  u_soc/u_xsha256/u_core/h0[27]_i_1/O
+                         net (fo=1, routed)           0.000     9.801    u_soc/u_xsha256/u_core/h00_in[27]
+    SLICE_X39Y9          FDSE                                         r  u_soc/u_xsha256/u_core/h0_reg[27]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock core_clk_unbuf rise edge)
+                                                     10.000    10.000 r  
+    W5                                                0.000    10.000 r  clk (IN)
+                         net (fo=0)                   0.000    10.000    clk
+    W5                   IBUF (Prop_ibuf_I_O)         1.388    11.388 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           1.162    12.550    clk_IBUF
+    MMCME2_ADV_X1Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -7.217     5.332 r  u_mmcm/CLKOUT0
+                         net (fo=1, routed)           1.581     6.914    core_clk_unbuf
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.091     7.005 r  u_bufg/O
+                         net (fo=3057, routed)        1.443     8.448    u_soc/u_xsha256/u_core/core_clk
+    SLICE_X39Y9          FDSE                                         r  u_soc/u_xsha256/u_core/h0_reg[27]/C
+                         clock pessimism              0.564     9.011    
+                         clock uncertainty           -0.074     8.938    
+    SLICE_X39Y9          FDSE (Setup_fdse_C_D)        0.075     9.013    u_soc/u_xsha256/u_core/h0_reg[27]
+  -------------------------------------------------------------------
+                         required time                          9.013    
+                         arrival time                          -9.801    
+  -------------------------------------------------------------------
+                         slack                                 -0.788    
+
+Slack (VIOLATED) :        -0.788ns  (required time - arrival time)
+  Source:                 u_soc/u_xsha256/u_core/round_ctr_reg[2]_replica/C
+                            (rising edge-triggered cell FDRE clocked by core_clk_unbuf  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_soc/u_xsha256/u_core/h0_reg[31]/D
+                            (rising edge-triggered cell FDRE clocked by core_clk_unbuf  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             core_clk_unbuf
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (core_clk_unbuf rise@10.000ns - core_clk_unbuf rise@0.000ns)
+  Data Path Delay:        10.749ns  (logic 5.205ns (48.423%)  route 5.544ns (51.577%))
+  Logic Levels:           16  (CARRY4=9 LUT2=1 LUT3=2 LUT5=2 LUT6=2)
+  Clock Path Skew:        -0.044ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    -1.554ns = ( 8.446 - 10.000 ) 
+    Source Clock Delay      (SCD):    -0.947ns
+    Clock Pessimism Removal (CPR):    0.564ns
+  Clock Uncertainty:      0.074ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Discrete Jitter          (DJ):    0.129ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock core_clk_unbuf rise edge)
+                                                      0.000     0.000 r  
+    W5                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    W5                   IBUF (Prop_ibuf_I_O)         1.458     1.458 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           1.233     2.691    clk_IBUF
+    MMCME2_ADV_X1Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -6.961    -4.269 r  u_mmcm/CLKOUT0
+                         net (fo=1, routed)           1.661    -2.608    core_clk_unbuf
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.096    -2.512 r  u_bufg/O
+                         net (fo=3057, routed)        1.565    -0.947    u_soc/u_xsha256/u_core/core_clk
+    SLICE_X43Y7          FDRE                                         r  u_soc/u_xsha256/u_core/round_ctr_reg[2]_replica/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X43Y7          FDRE (Prop_fdre_C_Q)         0.456    -0.491 r  u_soc/u_xsha256/u_core/round_ctr_reg[2]_replica/Q
+                         net (fo=21, routed)          1.051     0.561    u_soc/u_xsha256/u_core/round_ctr_reg_n_0_[2]_repN
+    SLICE_X46Y8          LUT6 (Prop_lut6_I2_O)        0.124     0.685 r  u_soc/u_xsha256/u_core/g0_b8/O
+                         net (fo=3, routed)           0.404     1.089    u_soc/u_xsha256/u_core/u_schedule/out[8]
+    SLICE_X45Y8          LUT3 (Prop_lut3_I0_O)        0.124     1.213 r  u_soc/u_xsha256/u_core/u_schedule/a[19]_i_35/O
+                         net (fo=1, routed)           0.628     1.840    u_soc/u_xsha256/u_core/u_schedule/a[19]_i_35_n_0
+    SLICE_X41Y8          CARRY4 (Prop_carry4_DI[1]_CO[3])
+                                                      0.507     2.347 r  u_soc/u_xsha256/u_core/u_schedule/a_reg[19]_i_31/CO[3]
+                         net (fo=1, routed)           0.000     2.347    u_soc/u_xsha256/u_core/u_schedule/a_reg[19]_i_31_n_0
+    SLICE_X41Y9          CARRY4 (Prop_carry4_CI_O[1])
+                                                      0.334     2.681 r  u_soc/u_xsha256/u_core/u_schedule/a_reg[23]_i_31/O[1]
+                         net (fo=2, routed)           0.668     3.349    u_soc/u_xsha256/u_core/u_schedule_n_177
+    SLICE_X40Y2          LUT5 (Prop_lut5_I0_O)        0.303     3.652 r  u_soc/u_xsha256/u_core/a[19]_i_21/O
+                         net (fo=2, routed)           0.650     4.302    u_soc/u_xsha256/u_core/a[19]_i_21_n_0
+    SLICE_X40Y6          LUT6 (Prop_lut6_I0_O)        0.124     4.426 r  u_soc/u_xsha256/u_core/a[19]_i_25/O
+                         net (fo=1, routed)           0.000     4.426    u_soc/u_xsha256/u_core/a[19]_i_25_n_0
+    SLICE_X40Y6          CARRY4 (Prop_carry4_S[2]_CO[3])
+                                                      0.398     4.824 r  u_soc/u_xsha256/u_core/a_reg[19]_i_15/CO[3]
+                         net (fo=1, routed)           0.000     4.824    u_soc/u_xsha256/u_core/a_reg[19]_i_15_n_0
+    SLICE_X40Y7          CARRY4 (Prop_carry4_CI_O[2])
+                                                      0.239     5.063 r  u_soc/u_xsha256/u_core/a_reg[23]_i_15/O[2]
+                         net (fo=3, routed)           0.647     5.711    u_soc/u_xsha256/u_core/u_round/p_1_in[18]
+    SLICE_X36Y4          LUT5 (Prop_lut5_I4_O)        0.302     6.013 r  u_soc/u_xsha256/u_core/a[19]_i_3/O
+                         net (fo=2, routed)           0.481     6.494    u_soc/u_xsha256/u_core/a[19]_i_3_n_0
+    SLICE_X37Y6          CARRY4 (Prop_carry4_DI[3]_CO[3])
+                                                      0.385     6.879 r  u_soc/u_xsha256/u_core/a_reg[19]_i_2/CO[3]
+                         net (fo=1, routed)           0.000     6.879    u_soc/u_xsha256/u_core/a_reg[19]_i_2_n_0
+    SLICE_X37Y7          CARRY4 (Prop_carry4_CI_O[1])
+                                                      0.334     7.213 r  u_soc/u_xsha256/u_core/a_reg[23]_i_2/O[1]
+                         net (fo=2, routed)           0.443     7.655    u_soc/u_xsha256/u_core/next_a[21]
+    SLICE_X38Y8          LUT2 (Prop_lut2_I1_O)        0.303     7.958 r  u_soc/u_xsha256/u_core/h0[23]_i_5/O
+                         net (fo=1, routed)           0.000     7.958    u_soc/u_xsha256/u_core/h0[23]_i_5_n_0
+    SLICE_X38Y8          CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.533     8.491 r  u_soc/u_xsha256/u_core/h0_reg[23]_i_2/CO[3]
+                         net (fo=1, routed)           0.000     8.491    u_soc/u_xsha256/u_core/h0_reg[23]_i_2_n_0
+    SLICE_X38Y9          CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     8.608 r  u_soc/u_xsha256/u_core/h0_reg[27]_i_2/CO[3]
+                         net (fo=1, routed)           0.000     8.608    u_soc/u_xsha256/u_core/h0_reg[27]_i_2_n_0
+    SLICE_X38Y10         CARRY4 (Prop_carry4_CI_O[3])
+                                                      0.315     8.923 r  u_soc/u_xsha256/u_core/h0_reg[31]_i_4/O[3]
+                         net (fo=1, routed)           0.572     9.495    u_soc/u_xsha256/u_core/h0_reg[31]_i_4_n_4
+    SLICE_X38Y12         LUT3 (Prop_lut3_I2_O)        0.307     9.802 r  u_soc/u_xsha256/u_core/h0[31]_i_2/O
+                         net (fo=1, routed)           0.000     9.802    u_soc/u_xsha256/u_core/h00_in[31]
+    SLICE_X38Y12         FDRE                                         r  u_soc/u_xsha256/u_core/h0_reg[31]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock core_clk_unbuf rise edge)
+                                                     10.000    10.000 r  
+    W5                                                0.000    10.000 r  clk (IN)
+                         net (fo=0)                   0.000    10.000    clk
+    W5                   IBUF (Prop_ibuf_I_O)         1.388    11.388 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           1.162    12.550    clk_IBUF
+    MMCME2_ADV_X1Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -7.217     5.332 r  u_mmcm/CLKOUT0
+                         net (fo=1, routed)           1.581     6.914    core_clk_unbuf
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.091     7.005 r  u_bufg/O
+                         net (fo=3057, routed)        1.441     8.446    u_soc/u_xsha256/u_core/core_clk
+    SLICE_X38Y12         FDRE                                         r  u_soc/u_xsha256/u_core/h0_reg[31]/C
+                         clock pessimism              0.564     9.009    
+                         clock uncertainty           -0.074     8.936    
+    SLICE_X38Y12         FDRE (Setup_fdre_C_D)        0.079     9.015    u_soc/u_xsha256/u_core/h0_reg[31]
+  -------------------------------------------------------------------
+                         required time                          9.015    
+                         arrival time                          -9.802    
+  -------------------------------------------------------------------
+                         slack                                 -0.788    
+
+Slack (VIOLATED) :        -0.688ns  (required time - arrival time)
+  Source:                 u_soc/u_xsha256/u_core/round_ctr_reg[2]_replica/C
+                            (rising edge-triggered cell FDRE clocked by core_clk_unbuf  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_soc/u_xsha256/u_core/h0_reg[29]/D
+                            (rising edge-triggered cell FDSE clocked by core_clk_unbuf  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             core_clk_unbuf
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (core_clk_unbuf rise@10.000ns - core_clk_unbuf rise@0.000ns)
+  Data Path Delay:        10.619ns  (logic 5.212ns (49.083%)  route 5.407ns (50.917%))
+  Logic Levels:           16  (CARRY4=9 LUT2=1 LUT3=2 LUT5=2 LUT6=2)
+  Clock Path Skew:        -0.027ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    -1.551ns = ( 8.449 - 10.000 ) 
+    Source Clock Delay      (SCD):    -0.947ns
+    Clock Pessimism Removal (CPR):    0.578ns
+  Clock Uncertainty:      0.074ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Discrete Jitter          (DJ):    0.129ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock core_clk_unbuf rise edge)
+                                                      0.000     0.000 r  
+    W5                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    W5                   IBUF (Prop_ibuf_I_O)         1.458     1.458 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           1.233     2.691    clk_IBUF
+    MMCME2_ADV_X1Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -6.961    -4.269 r  u_mmcm/CLKOUT0
+                         net (fo=1, routed)           1.661    -2.608    core_clk_unbuf
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.096    -2.512 r  u_bufg/O
+                         net (fo=3057, routed)        1.565    -0.947    u_soc/u_xsha256/u_core/core_clk
+    SLICE_X43Y7          FDRE                                         r  u_soc/u_xsha256/u_core/round_ctr_reg[2]_replica/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X43Y7          FDRE (Prop_fdre_C_Q)         0.456    -0.491 r  u_soc/u_xsha256/u_core/round_ctr_reg[2]_replica/Q
+                         net (fo=21, routed)          1.051     0.561    u_soc/u_xsha256/u_core/round_ctr_reg_n_0_[2]_repN
+    SLICE_X46Y8          LUT6 (Prop_lut6_I2_O)        0.124     0.685 r  u_soc/u_xsha256/u_core/g0_b8/O
+                         net (fo=3, routed)           0.404     1.089    u_soc/u_xsha256/u_core/u_schedule/out[8]
+    SLICE_X45Y8          LUT3 (Prop_lut3_I0_O)        0.124     1.213 r  u_soc/u_xsha256/u_core/u_schedule/a[19]_i_35/O
+                         net (fo=1, routed)           0.628     1.840    u_soc/u_xsha256/u_core/u_schedule/a[19]_i_35_n_0
+    SLICE_X41Y8          CARRY4 (Prop_carry4_DI[1]_CO[3])
+                                                      0.507     2.347 r  u_soc/u_xsha256/u_core/u_schedule/a_reg[19]_i_31/CO[3]
+                         net (fo=1, routed)           0.000     2.347    u_soc/u_xsha256/u_core/u_schedule/a_reg[19]_i_31_n_0
+    SLICE_X41Y9          CARRY4 (Prop_carry4_CI_O[1])
+                                                      0.334     2.681 r  u_soc/u_xsha256/u_core/u_schedule/a_reg[23]_i_31/O[1]
+                         net (fo=2, routed)           0.668     3.349    u_soc/u_xsha256/u_core/u_schedule_n_177
+    SLICE_X40Y2          LUT5 (Prop_lut5_I0_O)        0.303     3.652 r  u_soc/u_xsha256/u_core/a[19]_i_21/O
+                         net (fo=2, routed)           0.650     4.302    u_soc/u_xsha256/u_core/a[19]_i_21_n_0
+    SLICE_X40Y6          LUT6 (Prop_lut6_I0_O)        0.124     4.426 r  u_soc/u_xsha256/u_core/a[19]_i_25/O
+                         net (fo=1, routed)           0.000     4.426    u_soc/u_xsha256/u_core/a[19]_i_25_n_0
+    SLICE_X40Y6          CARRY4 (Prop_carry4_S[2]_CO[3])
+                                                      0.398     4.824 r  u_soc/u_xsha256/u_core/a_reg[19]_i_15/CO[3]
+                         net (fo=1, routed)           0.000     4.824    u_soc/u_xsha256/u_core/a_reg[19]_i_15_n_0
+    SLICE_X40Y7          CARRY4 (Prop_carry4_CI_O[2])
+                                                      0.239     5.063 r  u_soc/u_xsha256/u_core/a_reg[23]_i_15/O[2]
+                         net (fo=3, routed)           0.647     5.711    u_soc/u_xsha256/u_core/u_round/p_1_in[18]
+    SLICE_X36Y4          LUT5 (Prop_lut5_I4_O)        0.302     6.013 r  u_soc/u_xsha256/u_core/a[19]_i_3/O
+                         net (fo=2, routed)           0.481     6.494    u_soc/u_xsha256/u_core/a[19]_i_3_n_0
+    SLICE_X37Y6          CARRY4 (Prop_carry4_DI[3]_CO[3])
+                                                      0.385     6.879 r  u_soc/u_xsha256/u_core/a_reg[19]_i_2/CO[3]
+                         net (fo=1, routed)           0.000     6.879    u_soc/u_xsha256/u_core/a_reg[19]_i_2_n_0
+    SLICE_X37Y7          CARRY4 (Prop_carry4_CI_O[1])
+                                                      0.334     7.213 r  u_soc/u_xsha256/u_core/a_reg[23]_i_2/O[1]
+                         net (fo=2, routed)           0.443     7.655    u_soc/u_xsha256/u_core/next_a[21]
+    SLICE_X38Y8          LUT2 (Prop_lut2_I1_O)        0.303     7.958 r  u_soc/u_xsha256/u_core/h0[23]_i_5/O
+                         net (fo=1, routed)           0.000     7.958    u_soc/u_xsha256/u_core/h0[23]_i_5_n_0
+    SLICE_X38Y8          CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.533     8.491 r  u_soc/u_xsha256/u_core/h0_reg[23]_i_2/CO[3]
+                         net (fo=1, routed)           0.000     8.491    u_soc/u_xsha256/u_core/h0_reg[23]_i_2_n_0
+    SLICE_X38Y9          CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     8.608 r  u_soc/u_xsha256/u_core/h0_reg[27]_i_2/CO[3]
+                         net (fo=1, routed)           0.000     8.608    u_soc/u_xsha256/u_core/h0_reg[27]_i_2_n_0
+    SLICE_X38Y10         CARRY4 (Prop_carry4_CI_O[1])
+                                                      0.323     8.931 r  u_soc/u_xsha256/u_core/h0_reg[31]_i_4/O[1]
+                         net (fo=1, routed)           0.435     9.366    u_soc/u_xsha256/u_core/h0_reg[31]_i_4_n_6
+    SLICE_X40Y11         LUT3 (Prop_lut3_I2_O)        0.306     9.672 r  u_soc/u_xsha256/u_core/h0[29]_i_1/O
+                         net (fo=1, routed)           0.000     9.672    u_soc/u_xsha256/u_core/h00_in[29]
+    SLICE_X40Y11         FDSE                                         r  u_soc/u_xsha256/u_core/h0_reg[29]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock core_clk_unbuf rise edge)
+                                                     10.000    10.000 r  
+    W5                                                0.000    10.000 r  clk (IN)
+                         net (fo=0)                   0.000    10.000    clk
+    W5                   IBUF (Prop_ibuf_I_O)         1.388    11.388 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           1.162    12.550    clk_IBUF
+    MMCME2_ADV_X1Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -7.217     5.332 r  u_mmcm/CLKOUT0
+                         net (fo=1, routed)           1.581     6.914    core_clk_unbuf
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.091     7.005 r  u_bufg/O
+                         net (fo=3057, routed)        1.444     8.449    u_soc/u_xsha256/u_core/core_clk
+    SLICE_X40Y11         FDSE                                         r  u_soc/u_xsha256/u_core/h0_reg[29]/C
+                         clock pessimism              0.578     9.026    
+                         clock uncertainty           -0.074     8.953    
+    SLICE_X40Y11         FDSE (Setup_fdse_C_D)        0.031     8.984    u_soc/u_xsha256/u_core/h0_reg[29]
+  -------------------------------------------------------------------
+                         required time                          8.984    
+                         arrival time                          -9.672    
+  -------------------------------------------------------------------
+                         slack                                 -0.688    
+
+Slack (VIOLATED) :        -0.676ns  (required time - arrival time)
+  Source:                 u_soc/u_xsha256/u_core/round_ctr_reg[2]_replica/C
+                            (rising edge-triggered cell FDRE clocked by core_clk_unbuf  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_soc/u_xsha256/u_core/h0_reg[25]/D
+                            (rising edge-triggered cell FDSE clocked by core_clk_unbuf  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             core_clk_unbuf
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (core_clk_unbuf rise@10.000ns - core_clk_unbuf rise@0.000ns)
+  Data Path Delay:        10.637ns  (logic 5.095ns (47.898%)  route 5.542ns (52.102%))
+  Logic Levels:           15  (CARRY4=8 LUT2=1 LUT3=2 LUT5=2 LUT6=2)
+  Clock Path Skew:        -0.044ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    -1.554ns = ( 8.446 - 10.000 ) 
+    Source Clock Delay      (SCD):    -0.947ns
+    Clock Pessimism Removal (CPR):    0.564ns
+  Clock Uncertainty:      0.074ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Discrete Jitter          (DJ):    0.129ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock core_clk_unbuf rise edge)
+                                                      0.000     0.000 r  
+    W5                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    W5                   IBUF (Prop_ibuf_I_O)         1.458     1.458 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           1.233     2.691    clk_IBUF
+    MMCME2_ADV_X1Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -6.961    -4.269 r  u_mmcm/CLKOUT0
+                         net (fo=1, routed)           1.661    -2.608    core_clk_unbuf
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.096    -2.512 r  u_bufg/O
+                         net (fo=3057, routed)        1.565    -0.947    u_soc/u_xsha256/u_core/core_clk
+    SLICE_X43Y7          FDRE                                         r  u_soc/u_xsha256/u_core/round_ctr_reg[2]_replica/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X43Y7          FDRE (Prop_fdre_C_Q)         0.456    -0.491 r  u_soc/u_xsha256/u_core/round_ctr_reg[2]_replica/Q
+                         net (fo=21, routed)          1.051     0.561    u_soc/u_xsha256/u_core/round_ctr_reg_n_0_[2]_repN
+    SLICE_X46Y8          LUT6 (Prop_lut6_I2_O)        0.124     0.685 r  u_soc/u_xsha256/u_core/g0_b8/O
+                         net (fo=3, routed)           0.404     1.089    u_soc/u_xsha256/u_core/u_schedule/out[8]
+    SLICE_X45Y8          LUT3 (Prop_lut3_I0_O)        0.124     1.213 r  u_soc/u_xsha256/u_core/u_schedule/a[19]_i_35/O
+                         net (fo=1, routed)           0.628     1.840    u_soc/u_xsha256/u_core/u_schedule/a[19]_i_35_n_0
+    SLICE_X41Y8          CARRY4 (Prop_carry4_DI[1]_CO[3])
+                                                      0.507     2.347 r  u_soc/u_xsha256/u_core/u_schedule/a_reg[19]_i_31/CO[3]
+                         net (fo=1, routed)           0.000     2.347    u_soc/u_xsha256/u_core/u_schedule/a_reg[19]_i_31_n_0
+    SLICE_X41Y9          CARRY4 (Prop_carry4_CI_O[1])
+                                                      0.334     2.681 r  u_soc/u_xsha256/u_core/u_schedule/a_reg[23]_i_31/O[1]
+                         net (fo=2, routed)           0.668     3.349    u_soc/u_xsha256/u_core/u_schedule_n_177
+    SLICE_X40Y2          LUT5 (Prop_lut5_I0_O)        0.303     3.652 r  u_soc/u_xsha256/u_core/a[19]_i_21/O
+                         net (fo=2, routed)           0.650     4.302    u_soc/u_xsha256/u_core/a[19]_i_21_n_0
+    SLICE_X40Y6          LUT6 (Prop_lut6_I0_O)        0.124     4.426 r  u_soc/u_xsha256/u_core/a[19]_i_25/O
+                         net (fo=1, routed)           0.000     4.426    u_soc/u_xsha256/u_core/a[19]_i_25_n_0
+    SLICE_X40Y6          CARRY4 (Prop_carry4_S[2]_CO[3])
+                                                      0.398     4.824 r  u_soc/u_xsha256/u_core/a_reg[19]_i_15/CO[3]
+                         net (fo=1, routed)           0.000     4.824    u_soc/u_xsha256/u_core/a_reg[19]_i_15_n_0
+    SLICE_X40Y7          CARRY4 (Prop_carry4_CI_O[2])
+                                                      0.239     5.063 r  u_soc/u_xsha256/u_core/a_reg[23]_i_15/O[2]
+                         net (fo=3, routed)           0.647     5.711    u_soc/u_xsha256/u_core/u_round/p_1_in[18]
+    SLICE_X36Y4          LUT5 (Prop_lut5_I4_O)        0.302     6.013 r  u_soc/u_xsha256/u_core/a[19]_i_3/O
+                         net (fo=2, routed)           0.481     6.494    u_soc/u_xsha256/u_core/a[19]_i_3_n_0
+    SLICE_X37Y6          CARRY4 (Prop_carry4_DI[3]_CO[3])
+                                                      0.385     6.879 r  u_soc/u_xsha256/u_core/a_reg[19]_i_2/CO[3]
+                         net (fo=1, routed)           0.000     6.879    u_soc/u_xsha256/u_core/a_reg[19]_i_2_n_0
+    SLICE_X37Y7          CARRY4 (Prop_carry4_CI_O[1])
+                                                      0.334     7.213 r  u_soc/u_xsha256/u_core/a_reg[23]_i_2/O[1]
+                         net (fo=2, routed)           0.443     7.655    u_soc/u_xsha256/u_core/next_a[21]
+    SLICE_X38Y8          LUT2 (Prop_lut2_I1_O)        0.303     7.958 r  u_soc/u_xsha256/u_core/h0[23]_i_5/O
+                         net (fo=1, routed)           0.000     7.958    u_soc/u_xsha256/u_core/h0[23]_i_5_n_0
+    SLICE_X38Y8          CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.533     8.491 r  u_soc/u_xsha256/u_core/h0_reg[23]_i_2/CO[3]
+                         net (fo=1, routed)           0.000     8.491    u_soc/u_xsha256/u_core/h0_reg[23]_i_2_n_0
+    SLICE_X38Y9          CARRY4 (Prop_carry4_CI_O[1])
+                                                      0.323     8.814 r  u_soc/u_xsha256/u_core/h0_reg[27]_i_2/O[1]
+                         net (fo=1, routed)           0.570     9.385    u_soc/u_xsha256/u_core/h0_reg[27]_i_2_n_6
+    SLICE_X38Y12         LUT3 (Prop_lut3_I2_O)        0.306     9.691 r  u_soc/u_xsha256/u_core/h0[25]_i_1/O
+                         net (fo=1, routed)           0.000     9.691    u_soc/u_xsha256/u_core/h00_in[25]
+    SLICE_X38Y12         FDSE                                         r  u_soc/u_xsha256/u_core/h0_reg[25]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock core_clk_unbuf rise edge)
+                                                     10.000    10.000 r  
+    W5                                                0.000    10.000 r  clk (IN)
+                         net (fo=0)                   0.000    10.000    clk
+    W5                   IBUF (Prop_ibuf_I_O)         1.388    11.388 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           1.162    12.550    clk_IBUF
+    MMCME2_ADV_X1Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -7.217     5.332 r  u_mmcm/CLKOUT0
+                         net (fo=1, routed)           1.581     6.914    core_clk_unbuf
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.091     7.005 r  u_bufg/O
+                         net (fo=3057, routed)        1.441     8.446    u_soc/u_xsha256/u_core/core_clk
+    SLICE_X38Y12         FDSE                                         r  u_soc/u_xsha256/u_core/h0_reg[25]/C
+                         clock pessimism              0.564     9.009    
+                         clock uncertainty           -0.074     8.936    
+    SLICE_X38Y12         FDSE (Setup_fdse_C_D)        0.079     9.015    u_soc/u_xsha256/u_core/h0_reg[25]
+  -------------------------------------------------------------------
+                         required time                          9.015    
+                         arrival time                          -9.691    
+  -------------------------------------------------------------------
+                         slack                                 -0.676    
+
+Slack (VIOLATED) :        -0.668ns  (required time - arrival time)
+  Source:                 u_soc/u_xsha256/u_core/round_ctr_reg[2]_replica/C
+                            (rising edge-triggered cell FDRE clocked by core_clk_unbuf  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_soc/u_xsha256/u_core/h0_reg[28]/D
+                            (rising edge-triggered cell FDRE clocked by core_clk_unbuf  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             core_clk_unbuf
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (core_clk_unbuf rise@10.000ns - core_clk_unbuf rise@0.000ns)
+  Data Path Delay:        10.627ns  (logic 5.097ns (47.961%)  route 5.530ns (52.039%))
+  Logic Levels:           16  (CARRY4=9 LUT2=1 LUT3=2 LUT5=2 LUT6=2)
+  Clock Path Skew:        -0.044ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    -1.554ns = ( 8.446 - 10.000 ) 
+    Source Clock Delay      (SCD):    -0.947ns
+    Clock Pessimism Removal (CPR):    0.564ns
+  Clock Uncertainty:      0.074ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Discrete Jitter          (DJ):    0.129ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock core_clk_unbuf rise edge)
+                                                      0.000     0.000 r  
+    W5                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    W5                   IBUF (Prop_ibuf_I_O)         1.458     1.458 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           1.233     2.691    clk_IBUF
+    MMCME2_ADV_X1Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -6.961    -4.269 r  u_mmcm/CLKOUT0
+                         net (fo=1, routed)           1.661    -2.608    core_clk_unbuf
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.096    -2.512 r  u_bufg/O
+                         net (fo=3057, routed)        1.565    -0.947    u_soc/u_xsha256/u_core/core_clk
+    SLICE_X43Y7          FDRE                                         r  u_soc/u_xsha256/u_core/round_ctr_reg[2]_replica/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X43Y7          FDRE (Prop_fdre_C_Q)         0.456    -0.491 r  u_soc/u_xsha256/u_core/round_ctr_reg[2]_replica/Q
+                         net (fo=21, routed)          1.051     0.561    u_soc/u_xsha256/u_core/round_ctr_reg_n_0_[2]_repN
+    SLICE_X46Y8          LUT6 (Prop_lut6_I2_O)        0.124     0.685 r  u_soc/u_xsha256/u_core/g0_b8/O
+                         net (fo=3, routed)           0.404     1.089    u_soc/u_xsha256/u_core/u_schedule/out[8]
+    SLICE_X45Y8          LUT3 (Prop_lut3_I0_O)        0.124     1.213 r  u_soc/u_xsha256/u_core/u_schedule/a[19]_i_35/O
+                         net (fo=1, routed)           0.628     1.840    u_soc/u_xsha256/u_core/u_schedule/a[19]_i_35_n_0
+    SLICE_X41Y8          CARRY4 (Prop_carry4_DI[1]_CO[3])
+                                                      0.507     2.347 r  u_soc/u_xsha256/u_core/u_schedule/a_reg[19]_i_31/CO[3]
+                         net (fo=1, routed)           0.000     2.347    u_soc/u_xsha256/u_core/u_schedule/a_reg[19]_i_31_n_0
+    SLICE_X41Y9          CARRY4 (Prop_carry4_CI_O[1])
+                                                      0.334     2.681 r  u_soc/u_xsha256/u_core/u_schedule/a_reg[23]_i_31/O[1]
+                         net (fo=2, routed)           0.668     3.349    u_soc/u_xsha256/u_core/u_schedule_n_177
+    SLICE_X40Y2          LUT5 (Prop_lut5_I0_O)        0.303     3.652 r  u_soc/u_xsha256/u_core/a[19]_i_21/O
+                         net (fo=2, routed)           0.650     4.302    u_soc/u_xsha256/u_core/a[19]_i_21_n_0
+    SLICE_X40Y6          LUT6 (Prop_lut6_I0_O)        0.124     4.426 r  u_soc/u_xsha256/u_core/a[19]_i_25/O
+                         net (fo=1, routed)           0.000     4.426    u_soc/u_xsha256/u_core/a[19]_i_25_n_0
+    SLICE_X40Y6          CARRY4 (Prop_carry4_S[2]_CO[3])
+                                                      0.398     4.824 r  u_soc/u_xsha256/u_core/a_reg[19]_i_15/CO[3]
+                         net (fo=1, routed)           0.000     4.824    u_soc/u_xsha256/u_core/a_reg[19]_i_15_n_0
+    SLICE_X40Y7          CARRY4 (Prop_carry4_CI_O[2])
+                                                      0.239     5.063 r  u_soc/u_xsha256/u_core/a_reg[23]_i_15/O[2]
+                         net (fo=3, routed)           0.647     5.711    u_soc/u_xsha256/u_core/u_round/p_1_in[18]
+    SLICE_X36Y4          LUT5 (Prop_lut5_I4_O)        0.302     6.013 r  u_soc/u_xsha256/u_core/a[19]_i_3/O
+                         net (fo=2, routed)           0.481     6.494    u_soc/u_xsha256/u_core/a[19]_i_3_n_0
+    SLICE_X37Y6          CARRY4 (Prop_carry4_DI[3]_CO[3])
+                                                      0.385     6.879 r  u_soc/u_xsha256/u_core/a_reg[19]_i_2/CO[3]
+                         net (fo=1, routed)           0.000     6.879    u_soc/u_xsha256/u_core/a_reg[19]_i_2_n_0
+    SLICE_X37Y7          CARRY4 (Prop_carry4_CI_O[1])
+                                                      0.334     7.213 r  u_soc/u_xsha256/u_core/a_reg[23]_i_2/O[1]
+                         net (fo=2, routed)           0.443     7.655    u_soc/u_xsha256/u_core/next_a[21]
+    SLICE_X38Y8          LUT2 (Prop_lut2_I1_O)        0.303     7.958 r  u_soc/u_xsha256/u_core/h0[23]_i_5/O
+                         net (fo=1, routed)           0.000     7.958    u_soc/u_xsha256/u_core/h0[23]_i_5_n_0
+    SLICE_X38Y8          CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.533     8.491 r  u_soc/u_xsha256/u_core/h0_reg[23]_i_2/CO[3]
+                         net (fo=1, routed)           0.000     8.491    u_soc/u_xsha256/u_core/h0_reg[23]_i_2_n_0
+    SLICE_X38Y9          CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     8.608 r  u_soc/u_xsha256/u_core/h0_reg[27]_i_2/CO[3]
+                         net (fo=1, routed)           0.000     8.608    u_soc/u_xsha256/u_core/h0_reg[27]_i_2_n_0
+    SLICE_X38Y10         CARRY4 (Prop_carry4_CI_O[0])
+                                                      0.219     8.827 r  u_soc/u_xsha256/u_core/h0_reg[31]_i_4/O[0]
+                         net (fo=1, routed)           0.558     9.386    u_soc/u_xsha256/u_core/h0_reg[31]_i_4_n_7
+    SLICE_X38Y12         LUT3 (Prop_lut3_I2_O)        0.295     9.681 r  u_soc/u_xsha256/u_core/h0[28]_i_1/O
+                         net (fo=1, routed)           0.000     9.681    u_soc/u_xsha256/u_core/h00_in[28]
+    SLICE_X38Y12         FDRE                                         r  u_soc/u_xsha256/u_core/h0_reg[28]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock core_clk_unbuf rise edge)
+                                                     10.000    10.000 r  
+    W5                                                0.000    10.000 r  clk (IN)
+                         net (fo=0)                   0.000    10.000    clk
+    W5                   IBUF (Prop_ibuf_I_O)         1.388    11.388 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           1.162    12.550    clk_IBUF
+    MMCME2_ADV_X1Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -7.217     5.332 r  u_mmcm/CLKOUT0
+                         net (fo=1, routed)           1.581     6.914    core_clk_unbuf
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.091     7.005 r  u_bufg/O
+                         net (fo=3057, routed)        1.441     8.446    u_soc/u_xsha256/u_core/core_clk
+    SLICE_X38Y12         FDRE                                         r  u_soc/u_xsha256/u_core/h0_reg[28]/C
+                         clock pessimism              0.564     9.009    
+                         clock uncertainty           -0.074     8.936    
+    SLICE_X38Y12         FDRE (Setup_fdre_C_D)        0.077     9.013    u_soc/u_xsha256/u_core/h0_reg[28]
+  -------------------------------------------------------------------
+                         required time                          9.013    
+                         arrival time                          -9.681    
+  -------------------------------------------------------------------
+                         slack                                 -0.668    
+
+
+
+

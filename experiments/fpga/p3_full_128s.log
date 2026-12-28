@@ -1,0 +1,5 @@
+FIPS205 verify benchmark start
+RESULT,SLH-DSA-SHA2-128s,S5_slh_chain,verify,cycles=1200682,insns=254968,compress_calls=2229,hw_blocks=2229,replays=0,fallbacks=0,valid=1
+RESULT,SLH-DSA-SHA2-128s,S5_slh_chain,sign,cycles=701126100,insns=131098055,compress_calls=2218199,hw_blocks=2218199,replays=0,fallbacks=0,valid=1
+RESULT,SLH-DSA-SHA2-128s,S5_slh_chain,keygen,cycles=75364974,insns=12864201,compress_calls=292352,hw_blocks=292352,replays=0,fallbacks=0,valid=1
+FIPS205 STATUS: ALL PASS
