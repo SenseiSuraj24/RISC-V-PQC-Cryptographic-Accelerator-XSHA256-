@@ -13,7 +13,7 @@ read_verilog -I$SCRIPT_DIR/rtl/sha256 -sv $SCRIPT_DIR/rtl/sha256/sha256_constant
 read_verilog -I$SCRIPT_DIR/rtl/sha256 -sv $SCRIPT_DIR/rtl/sha256/sha256_round.sv
 read_verilog -I$SCRIPT_DIR/rtl/sha256 -sv $SCRIPT_DIR/rtl/sha256/sha256_schedule.sv
 read_verilog -I$SCRIPT_DIR/rtl/sha256 -sv $SCRIPT_DIR/rtl/sha256/sha256_core.sv
-read_verilog -I$SCRIPT_DIR/rtl/sha256 -sv $SCRIPT_DIR/rtl/pcpi/xsha256_pcpi.sv
+read_verilog -I$SCRIPT_DIR/rtl/sha256 -sv $SCRIPT_DIR/rtl/pcpi/slh_engine.sv $SCRIPT_DIR/rtl/pcpi/xsha256_pcpi.sv
 synth_xilinx -family xc7 -top xsha256_pcpi
 stat
 " > "$SCRIPT_DIR/experiments/synthesis/xsha256_artix7_utilization.rpt"
@@ -25,7 +25,7 @@ read_verilog -I$SCRIPT_DIR/rtl/sha256 -sv $SCRIPT_DIR/rtl/sha256/sha256_constant
 read_verilog -I$SCRIPT_DIR/rtl/sha256 -sv $SCRIPT_DIR/rtl/sha256/sha256_round.sv
 read_verilog -I$SCRIPT_DIR/rtl/sha256 -sv $SCRIPT_DIR/rtl/sha256/sha256_schedule.sv
 read_verilog -I$SCRIPT_DIR/rtl/sha256 -sv $SCRIPT_DIR/rtl/sha256/sha256_core.sv
-read_verilog -I$SCRIPT_DIR/rtl/sha256 -sv $SCRIPT_DIR/rtl/pcpi/xsha256_pcpi.sv
+read_verilog -I$SCRIPT_DIR/rtl/sha256 -sv $SCRIPT_DIR/rtl/pcpi/slh_engine.sv $SCRIPT_DIR/rtl/pcpi/xsha256_pcpi.sv
 read_verilog -I$SCRIPT_DIR/rtl/sha256 -sv $SCRIPT_DIR/rtl/pcpi/zbb_zknh_pcpi.sv
 read_verilog -I$SCRIPT_DIR/rtl/sha256 -sv $SCRIPT_DIR/rtl/soc/cycle_counter.sv
 read_verilog -I$SCRIPT_DIR/rtl/sha256 -sv $SCRIPT_DIR/rtl/soc/soc_ram.sv

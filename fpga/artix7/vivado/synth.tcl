@@ -18,6 +18,7 @@ read_verilog -sv ../../../rtl/sha256/sha256_constants.sv
 read_verilog -sv ../../../rtl/sha256/sha256_round.sv
 read_verilog -sv ../../../rtl/sha256/sha256_schedule.sv
 read_verilog -sv ../../../rtl/sha256/sha256_core.sv
+read_verilog -sv ../../../rtl/pcpi/slh_engine.sv
 read_verilog -sv ../../../rtl/pcpi/xsha256_pcpi.sv
 read_verilog -sv ../../../rtl/soc/cycle_counter.sv
 read_verilog -sv ../../../rtl/soc/instruction_memory.sv

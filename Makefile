@@ -48,7 +48,7 @@ tb_pcpi:
 		rtl/sha256/sha256_round.sv \
 		rtl/sha256/sha256_schedule.sv \
 		rtl/sha256/sha256_core.sv \
-		rtl/pcpi/xsha256_pcpi.sv \
+		rtl/pcpi/slh_engine.sv rtl/pcpi/xsha256_pcpi.sv \
 		testbench/pcpi/tb_xsha256_pcpi.sv
 	$(VVP) build/sim_pcpi
 
