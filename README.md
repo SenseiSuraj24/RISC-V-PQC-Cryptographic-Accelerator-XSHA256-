@@ -9,7 +9,7 @@ This repository contains the complete implementation, RTL design, software firmw
 
 The accelerator moves the compute-intensive SHA-256 message schedule expansion and 64-round compression datapath into a dedicated, iterative hardware unit. We evaluate the accelerator at both fine-grained (round-by-round) and coarse-grained (block-level autonomous compression) granularities on an AMD/Xilinx Artix-7 FPGA (XC7A35T), and evaluate its end-to-end impact on a real post-quantum cryptographic workload (**SLH-DSA-SHA2-128s**, NIST FIPS 205).
 
-**Current status (27 December 2026):** the full SoC runs on a Digilent Basys 3 (XC7A35T) at **83.3 MHz**, using 3,364 LUTs and 32 BRAM tiles. A FIPS 205 library that passes the NIST ACVP tests runs on four backends: software (S0), standard Zbb/Zknh (S1), the original XSHA256 (S2) and XSHA256 with midstate instructions (S3). On the board, S3 is **6.6× faster than software and 3.2× faster than Zbb/Zknh for signing**. See section 3.
+**Current status (28 December 2026):** the full SoC runs on a Digilent Basys 3 (XC7A35T) at **90.9 MHz**, using 4,064 LUTs and 32 BRAM tiles. A FIPS 205 library that passes the NIST ACVP tests runs on six backends: software (S0), standard Zbb/Zknh (S1), the original XSHA256 (S2), XSHA256 with midstate instructions (S3), a hardware block assembler (S4) and a WOTS+ chain engine (S5). On the board, S5 signs in **7.7 s (128s) and 0.39 s (128f)**. In clock cycles that is **55 to 58× faster than software, 27 to 28× faster than Zbb/Zknh and 8 to 9× faster than S3**. See section 3.
 
 ---
 
@@ -25,6 +25,7 @@ The accelerator moves the compute-intensive SHA-256 message schedule expansion a
 │   ├── FPGA_RUNBOOK.md          # Basys 3 build/run steps, board status and evidence table
 │   ├── PHASE0_1_REPORT.md       # Reproducibility fixes, FIPS 205 workload, S0/S1/S2 baselines
 │   ├── PHASE2_REPORT.md         # S3 instructions, proof, results
+│   ├── PHASE3_REPORT.md         # S4/S5 engine, proof, board results
 │   ├── ROADMAP.md               # Research plan and status updates
 │   ├── SHA256_ALGORITHM_PROOF.md # Per-instruction verification
 │   └── XSHA256_ISA.md           # Canonical instruction encoding and interface specification
@@ -41,6 +42,7 @@ The accelerator moves the compute-intensive SHA-256 message schedule expansion a
 │   ├── cpu/
 │   │   └── picorv32_wrapper.v   # PicoRV32 wrapper with PCPI and counter configuration
 │   ├── pcpi/
+│   │   ├── slh_engine.sv        # SLH-DSA block assembler (S4) and chain engine (S5)
 │   │   ├── xsha256_pcpi.sv      # PCPI co-processor interface and instruction decoder
 │   │   └── zbb_zknh_pcpi.sv     # Standard Zbb/Zknh instructions (S1 baseline)
 │   ├── sha256/
@@ -59,7 +61,7 @@ The accelerator moves the compute-intensive SHA-256 message schedule expansion a
 │       └── uart_tx.sv           # UART transmitter
 ├── software/
 │   ├── fips205/                 # Vendored FIPS 205 library (slhdsa-c)
-│   ├── fips205_rv32/            # Bare-metal port and the S0-S3 backends
+│   ├── fips205_rv32/            # Bare-metal port and the S0-S5 backends
 │   ├── rt/                      # Freestanding runtime
 │   ├── sha256_c/                # Portable host C baseline and known-answer tests
 │   │   ├── main.c
@@ -70,14 +72,14 @@ The accelerator moves the compute-intensive SHA-256 message schedule expansion a
 │   │   ├── main.c               # Comprehensive benchmark suite (C1, C2, C3, C4, SLH-DSA)
 │   │   ├── soc_io.h             # MMIO, cycle counter, and simulation control helpers
 │   │   ├── start.S              # Startup assembly and BSS clear
-│   │   └── xsha256_isa.h        # Inline assembly macros for custom-0 instructions
+│   │   └── xsha256_isa.h        # Inline assembly macros for custom-0 and custom-1 instructions
 │   ├── zknh/
 │   │   └── benchmark.c          # Scalar RISC-V Cryptography (Zknh) reference emulation
 │   └── slh_dsa/
 │       ├── benchmark.c          # Early reduced WOTS+ benchmark (not full SLH-DSA)
 │       └── integration_notes.md # PQC integration architecture and Amdahl's law analysis
 ├── testbench/
-│   ├── proof/                   # Six per-instruction proofs
+│   ├── proof/                   # Seven RTL proofs
 │   ├── pcpi/
 │   │   └── tb_xsha256_pcpi.sv   # PCPI handshake & custom instruction testbench
 │   ├── sha256/
@@ -90,7 +92,7 @@ The accelerator moves the compute-intensive SHA-256 message schedule expansion a
 │   ├── fips205/                 # FIPS 205 verify cycle counts and profile (simulation)
 │   ├── fpga/                    # Basys 3 board logs and CSVs
 │   ├── instruction_counts/      # Instruction retirement counts
-│   └── synthesis/               # Yosys estimates and Vivado reports of the previous design
+│   └── synthesis/               # Yosys estimates and Vivado reports (basys3_phase3/ is the current design)
 ├── paper/
 │   ├── figures/                 # Publication-quality generated plots (PNG)
 │   ├── tables/                  # Generated LaTeX tables
@@ -112,6 +114,21 @@ The accelerator moves the compute-intensive SHA-256 message schedule expansion a
 
 Cycle counts read from the on-chip counter. Every output was checked against known-answer data.
 
+**S5 chain engine, current design at 90.9 MHz**
+
+| Operation | S5 cycles | Time | S5 vs S0 | S5 vs S1 | S5 vs S3 |
+|:---|---:|---:|:---:|:---:|:---:|
+| 128s verify | 1,200,703 | 0.013 s | 34× | 17× | 5.7× |
+| 128s sign | 701,126,100 | **7.71 s** | 58× | 28× | 8.7× |
+| 128s keygen | 75,364,974 | 0.83 s | 70× | 34× | 9.8× |
+| 128f verify | 3,112,742 | 0.034 s | 38× | 18× | 5.8× |
+| 128f sign | 35,576,802 | **0.39 s** | 55× | 27× | 8.2× |
+| 128f keygen | 1,199,310 | 0.013 s | 69× | 33× | 9.6× |
+
+The ratios compare cycle counts, so they leave out the gain from the faster clock. S4 results, limits and the proof: `docs/PHASE3_REPORT.md`.
+
+**S0 to S3, earlier designs without the engine**
+
 | Operation | S0 software | S1 Zbb/Zknh | S2 XSHA256 v2 | S3 XSHA256 v3 | S3 vs S0 | S3 vs S1 |
 |:---|---:|---:|---:|---:|:---:|:---:|
 | 128s verify | 41,379,953 | 20,434,040 | 9,686,739 | **6,808,741** | 6.1× | 3.0× |
@@ -121,17 +138,17 @@ Cycle counts read from the on-chip counter. Every output was checked against kno
 | 128f sign † | 1,944,568,080 | 943,515,067 | 441,426,257 | **292,135,125** | 6.7× | 3.2× |
 | 128f keygen † | 82,406,609 | 39,481,113 | 17,715,189 | **11,550,672** | 7.1× | 3.4× |
 
-† Run only on the previous design at 50 MHz. The 128s verify counts are identical on both designs.
+† Run only on the indexed-schedule design at 50 MHz. The 128s verify counts are identical on the indexed and sliding-window designs.
 
-| Vivado 2017.4, post-route, whole SoC | Previous design (indexed schedule) | Current design (sliding-window schedule) |
-|:---|---:|---:|
-| Highest clock that met timing | 50 MHz | **83.3 MHz** |
-| LUTs | 4,106 (19.7%) | **3,364 (16.2%)** |
-| Flip-flops | 2,276 | **2,272** |
-| BRAM tiles / DSPs | 32 / 0 | **32 / 0** |
-| Power (Vivado estimate, not measured) | 0.189 W | **0.194 W** |
-| 128s verify on S3 | 0.136 s | **0.082 s** |
-| 128s sign on S3 | 121.9 s | not yet run |
+| Vivado 2017.4, post-route, whole SoC | Indexed schedule | Sliding-window schedule | Current design (with S4/S5 engine) |
+|:---|---:|---:|---:|
+| Highest clock that met timing | 50 MHz | 83.3 MHz | **90.9 MHz** |
+| LUTs | 4,106 (19.7%) | 3,364 (16.2%) | **4,064 (19.5%)** |
+| Flip-flops | 2,276 | 2,272 | **2,906** |
+| BRAM tiles / DSPs | 32 / 0 | 32 / 0 | **32 / 0** |
+| Power (Vivado estimate, not measured) | 0.189 W | 0.194 W | **0.195 W** |
+| 128s verify, fastest backend | 0.136 s (S3) | 0.082 s (S3) | **0.013 s (S5)** |
+| 128s sign, fastest backend | 121.9 s (S3) | not run | **7.71 s (S5)** |
 
 The S1 baseline uses PicoRV32's coprocessor handshake, which is pessimistic for it. Limits and evidence for each claim: `docs/FPGA_RUNBOOK.md`, section 5.
 
@@ -208,11 +225,11 @@ Generated figures are saved in `paper/figures/` and LaTeX tables in `paper/table
 git submodule update --init                 # PicoRV32
 sudo scripts/bootstrap_ubuntu.sh            # Icarus 14, clang/lld, riscv64 GCC, yosys
 export PATH=/opt/iverilog14/bin:$PATH
-make proof                                  # 6/6 per-instruction proofs
+make proof                                  # 7/7 RTL proofs
 scripts/toolchain_matrix.sh                 # Clang/GCC matrix for C1..C4
 scripts/gen_fips205_kat.sh                  # regenerate known-answer data
 CC=clang TAG=run EXTRA="-DSET_LIST=1" scripts/build_fips205_rv32.sh
 scripts/run_fw_sim.sh build/fips205_run/firmware.hex 2000000000   # ~25 min for 128s (S0+S1+S2)
 ```
 
-Results and interpretation: `docs/PHASE0_1_REPORT.md` and `docs/PHASE2_REPORT.md`, data in `experiments/`.
+Results and interpretation: `docs/PHASE0_1_REPORT.md`, `docs/PHASE2_REPORT.md` and `docs/PHASE3_REPORT.md`, data in `experiments/`.

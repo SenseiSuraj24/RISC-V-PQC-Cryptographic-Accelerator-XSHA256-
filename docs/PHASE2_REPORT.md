@@ -75,7 +75,7 @@ The 293 extra flip-flops are the 256-bit MID register plus control; the extra LU
 
 Vivado 2017.4 on a Basys 3 (XC7A35T), Clang images. Details, limits and evidence: `docs/FPGA_RUNBOOK.md`, section 5.
 
-| Whole SoC, post-route | Indexed schedule | Sliding-window schedule (current) |
+| Whole SoC, post-route | Indexed schedule | Sliding-window schedule |
 |---|---|---|
 | Highest clock that met timing | 50 MHz | 83.3 MHz |
 | LUTs / FFs / BRAM tiles / DSPs | 4,106 / 2,276 / 32 / 0 | 3,364 / 2,272 / 32 / 0 |
