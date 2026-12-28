@@ -18,6 +18,17 @@
 #ifndef NEGATIVE_TEST
 #define NEGATIVE_TEST 1 /* 0: skip the tampered-signature run (halves simulation time of timing runs) */
 #endif
+#ifdef PROFILE_WINDOW
+/* two empty out-of-line functions; the testbench (+pcwin_on/+pcwin_off) samples only between them */
+__attribute__((noinline)) void prof_on(void)  { __asm__ volatile(""); }
+__attribute__((noinline)) void prof_off(void) { __asm__ volatile(""); }
+#define PROF_ON()  prof_on()
+#define PROF_OFF() prof_off()
+#else
+#define PROF_ON()
+#define PROF_OFF()
+#endif
+
 #ifndef BACKEND_LIST
 #define BACKEND_LIST 15 /* bit0: S0 software, bit1: S2 XSHA256 v2, bit2: S1 Zbb/Zknh, bit3: S3, bit4: S4, bit5: S5 (S4/S5 need -DSLH_HW_ENGINE) */
 #endif
@@ -49,7 +60,9 @@ static int run_one(const char *set, const slh_param_t *prm, const uint8_t *pk, c
     backend_stats_reset();
     i0 = get_instructions();
     c0 = get_cycles();
+    PROF_ON();
     ok = slh_verify(msg, msg_sz, sig, sig_sz, NULL, 0, pk, prm);
+    PROF_OFF();
     c1 = get_cycles();
     i1 = get_instructions();
 

@@ -25,8 +25,23 @@ module tb_riscv_soc;
         for (int i = 0; i < 32768; i++) pc_hist[i] = 0;
         if ($value$plusargs("pcprof=%s", pcprof_file)) pcprof_en = 1;
     end
+    // Optional sampling window: +pcwin_on=<hex pc> +pcwin_off=<hex pc> count only between the first fetch of
+    // the 'on' address and the next fetch of the 'off' address (firmware marks the timed region with two empty
+    // functions, see PROFILE_WINDOW in software/fips205_rv32/main.c). Without them every cycle is counted.
+    logic [31:0] win_on = 32'hffffffff, win_off = 32'hffffffff;
+    bit win_used = 0, win_open = 0;
+    initial begin
+        if ($value$plusargs("pcwin_on=%h", win_on)) win_used = 1;
+        if ($value$plusargs("pcwin_off=%h", win_off)) win_used = 1;
+    end
     always @(posedge clk) begin
-        if (pcprof_en && resetn) pc_hist[dut.u_cpu.u_picorv32.reg_pc[16:2]] <= pc_hist[dut.u_cpu.u_picorv32.reg_pc[16:2]] + 1;
+        if (win_used && resetn) begin
+            if (dut.u_cpu.u_picorv32.reg_pc == win_on)  win_open <= 1;
+            if (dut.u_cpu.u_picorv32.reg_pc == win_off) win_open <= 0;
+        end
+    end
+    always @(posedge clk) begin
+        if (pcprof_en && resetn && (!win_used || win_open)) pc_hist[dut.u_cpu.u_picorv32.reg_pc[16:2]] <= pc_hist[dut.u_cpu.u_picorv32.reg_pc[16:2]] + 1;
     end
     task automatic dump_pcprof();
         int fd;
