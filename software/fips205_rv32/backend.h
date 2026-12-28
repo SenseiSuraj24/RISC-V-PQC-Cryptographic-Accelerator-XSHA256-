@@ -12,7 +12,9 @@
  *   BK_XSHA_V3 S3: S2 + savemid/loadmid (no seed-block replay), load2 and the byte-swap flag
  *              (no software byte swaps, half as many load instructions).
  * Later ladder levels (S3..S5) plug in here as further backends. */
-enum { BK_SW = 0, BK_XSHA_V2 = 1, BK_ZK = 2, BK_XSHA_V3 = 3 };
+enum { BK_SW = 0, BK_XSHA_V2 = 1, BK_ZK = 2, BK_XSHA_V3 = 3, BK_XSHA_V4 = 4, BK_XSHA_V5 = 5 };
+/* S4: S3 + hardware block assembler for F/PRF/H (one slh.go per hash; no byte copies, no padding code)
+ * S5: S4 + hardware WOTS+ chain (one slh.go per whole chain). Both need SLH_HW_ENGINE (library hooks). */
 
 extern volatile int g_backend;
 
@@ -20,6 +22,7 @@ extern volatile int g_backend;
 extern uint32_t g_st_calls;      /* compressions requested by the library            */
 extern uint32_t g_st_hw_blocks;  /* 64-round hardware compressions actually executed  */
 extern uint32_t g_st_replay;     /* calls that needed a seed-block replay (no setstate) */
+extern uint32_t g_st_engine;     /* engine invocations (S4/S5) */
 extern uint32_t g_st_fallback;   /* calls the hardware path could not handle (must be 0) */
 void backend_stats_reset(void);
 
