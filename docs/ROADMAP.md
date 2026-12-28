@@ -568,4 +568,4 @@ S4 (block assembler) and S5 (WOTS+ chain engine) are in RTL and have run on the 
 * **Signing on S5:** 7.71 s for 128s and 0.39 s for 128f. In cycles that is 58× and 55× faster than software, 28× and 27× faster than Zbb/Zknh, and 8.7× and 8.2× faster than S3.
 * **Correctness:** all four Phase 3 images pass on the board, including sign and keygen against the known-answer data. The new proof (7 of 7) is mutation-tested.
 * **What limits speed now:** CPU work outside the hash. Signing costs about 334 cycles per hash (128f), against 87 in the engine. Multi-block `T_l` is still in software.
-* **Still open:** tamper rejection on S4 and S5; 128s sign and keygen on S4; measured power; 192/256-bit parameter sets; the literature check (0.7), with SLotH as the closest prior work.
+* **Still open:** tamper rejection on S4 and S5; measured power; 192/256-bit parameter sets; the literature check (0.7), with SLotH as the closest prior work.
