@@ -1,5 +1,7 @@
 # Paper outline (study framing)
 
+> **Update (28 December 2026): the paper is written** (`paper/manuscript/paper.tex`, readable copy in `paper.md`). Where this outline and the paper differ, the paper is right. Two changes of framing after reading Wang et al. (SAC 2019) in full: the step-by-step ladder and the midstate restore (contributions 1 and 2 below) are **not claimed as new ideas**. See the top of `docs/RELATED_WORK.md`.
+
 Framing decided after the SLotH comparison (`docs/RELATED_WORK.md`): this is a **measurement study of an incremental SHA-256 instruction-set ladder for SLH-DSA on a small RISC-V core, validated on real hardware**, not a claim of the fastest or first accelerator.
 
 ## Working title options
@@ -37,8 +39,8 @@ On a small RISC-V core, speeding up the SHA-256 compression alone gives about 6x
 ## Figures and tables to produce (with the data source)
 | item | source | status |
 |---|---|---|
-| Table: ladder definition (instructions, area delta) | `docs/PHASE2_REPORT.md`, `experiments/synthesis/` | needs per-level Vivado area (only the final design is on the board) |
-| Table: cycles, verify/sign/keygen, 128s and 128f | `docs/RESULTS_TABLES.md` | done; S4 128s sign/keygen n/a (one more board run) |
+| Table: ladder definition (instructions, area delta) | `docs/PHASE2_REPORT.md`, `experiments/synthesis/` | done: `experiments/synthesis/ladder_vivado/` |
+| Table: cycles, verify/sign/keygen, 128s and 128f | `docs/RESULTS_TABLES.md` | done, every cell measured on the board |
 | Table: instruction counts and CPI | same | done |
 | Figure: speed-up ladder (log-scale bars) | same | to draw |
 | Figure: cycle breakdown stacked bars for S0, S3, S5 | `experiments/fips205/cycle_breakdown_128s_verify.md` | data done, figure to draw |
@@ -50,10 +52,10 @@ On a small RISC-V core, speeding up the SHA-256 compression alone gives about 6x
 | gap | owner | effort |
 |---|---|---|
 | Measure board power (USB power meter, idle vs running S5 sign) | you | 15 min |
-| Run `p3_full_128s_s4.mem` on the board (image is built and committed; steps in FPGA_RUNBOOK section 6.2) | you | 1 hour |
+| ~~Run `p3_full_128s_s4.mem` on the board~~ | done, 28 December 2026: `experiments/fpga/p3_full_128s_s4.csv` | done |
 | ~~S0 profile (stacked-bar baseline)~~ | done for 128s verify at S0/S3/S5: `experiments/fips205/cycle_breakdown_128s_verify.md` | done |
-| Read the not-yet-read related papers (RVSLH, PESA, SHA2+ for OpenTitan, XMSS RISC-V) | me | medium; some are paywalled (IEEE) and need your access |
+| Read the not-yet-read related papers (Trident, RVSLH, SHA2+ for OpenTitan). XMSS on RISC-V and SPHINCSLET are done | me | medium; RVSLH is paywalled (IEEE) and needs your access |
 | Run SLotH's open-source simulation on our KAT to replace published numbers with a re-measurement | blocked in this environment (running third-party build scripts was not permitted); you can run `make veri` in `slh-dsa/sloth` with a RISC-V toolchain and Verilator and send the output | 1 hour |
-| Per-level Vivado area: four builds with `FPGA_DEFS` (RTL switches are in; FPGA_RUNBOOK section 6.3) | you | 1 hour |
+| ~~Per-level Vivado area~~ | done, 28 December 2026: `experiments/synthesis/ladder_vivado/` | done |
 | First real CI run on GitHub | you push, I fix | small |
 | Decide target venue and page limit | you | decision |

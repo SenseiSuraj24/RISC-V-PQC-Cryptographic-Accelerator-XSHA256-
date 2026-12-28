@@ -20,3 +20,6 @@ __pycache__/
 
 # third-party reference PDFs (licences vary)
 paper/references/*.pdf
+
+# the paper needs its generated vector figures
+!paper/figures/fig_*.pdf
