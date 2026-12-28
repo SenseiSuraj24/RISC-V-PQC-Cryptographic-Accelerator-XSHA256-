@@ -157,7 +157,7 @@ The board measurements of S4 and S5 use the complete design, with both coprocess
 
 ## 7. Comparison with Published Designs
 
-**Table 5.** SLH-DSA-SHA2 at security category 1 on Artix-7. Figures for other designs are as published; we did not re-run them. LUT counts follow different rules (see text).
+**Table 5.** SLH-DSA-SHA2 at security category 1 on Artix-7. Figures for other designs are as published; our simulation of SLotH gives signing cycles within 0.4% of these. LUT counts follow different rules (see text).
 
 | Design | Hash hardware | Device | MHz | LUTs | 128s (cycles): sign | 128s (cycles): verify | 128f (cycles): sign | 128f (cycles): verify |
 |---|---|---|---|---|---|---|---|---|
@@ -169,7 +169,9 @@ The board measurements of S4 and S5 use the complete design, with both coprocess
 
 Table 5 compares S5 with two published SHA-2 designs. Both need fewer cycles. SLotH signs with 3.7 to 3.9 times fewer cycles and verifies with 4.5 times fewer; SPHINCSLET, which has two hash units and no processor, signs with 7.1 to 7.5 times fewer.
 
-The comparison with SLotH is instructive because both designs use one 64-cycle SHA-256 datapath, a stored midstate, automatic padding and autonomous chains. SLotH reports 87 cycles per hash for signing with all processor work included. That is what one step of our engine takes on its own. Three differences plausibly explain the gap, though we have not measured them separately. SLotH keeps the address in the unit and updates it in place, while we send it again for every call. Its unit also holds SK.seed for $\mathbf{PRF}$. And its core has hardware multiplication and compressed instructions, while ours needs about four cycles per instruction and divides in software.
+The comparison with SLotH is instructive because both designs use one 64-cycle SHA-256 datapath, a stored midstate, automatic padding and autonomous chains. SLotH reports 87 cycles per hash for signing with all processor work included. That is what one step of our engine takes on its own.
+
+To find where the gap comes from, we ran SLotH's public source in simulation, with the compiler version and flags its paper names, and counted instructions. Its signing cycles came out within 0.4% of the published values, and its known-answer tests pass. For one 128f signature its processor executes 2.80 million instructions, but 2.06 million of them only poll the hash unit. The remaining 0.73 million compare with 6.76 million for S5, 9.2 times as many (8.5 times for 128s). The instruction count alone is enough to put S5 behind: at one cycle per instruction, S5's instructions and its 106,529 compressions of 64 cycles each would still add up to 13.6 million cycles, against 9.2 million for SLotH. Two interface differences plausibly account for much of this, though we have not measured them separately. SLotH keeps the address in the unit and updates it in place, while we send it again for every call, and its unit also holds SK.seed for $\mathbf{PRF}$. The instruction sets differ too: its core has multiplication and compressed instructions, while ours divides in software.
 
 Areas cannot be compared directly. The SLotH figure is the published sum of its processor (3,023 LUTs) and SHA2-256 unit (2,463 LUTs), with a newer Vivado version. Ours is the complete system after routing, and includes the Zbb/Zknh unit, which S5 does not need; without it the system takes 3,546 LUTs (L5 in Table 4). The processors also differ. We conclude only that our system is not larger. SLotH and SPHINCSLET also support all parameter sets, with additional SHA-512 hardware for categories 3 and 5.
 

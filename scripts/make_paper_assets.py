@@ -93,7 +93,7 @@ OTHERS = [  # name, how the hash hardware attaches, FPGA, MHz, LUTs, {set: (sign
     ("SPHINCSLET~\\cite{sphincslet}", "standalone, no CPU", "XC7A200T", 110, "6,767--6,787", {"128s": (93893056, 179919), "128f": (5030577, 536769)}),  # Table 6
 ]
 def compare():
-    t = ["\\begin{table*}[t]\n\\centering\n\\caption{SLH-DSA-SHA2 at security category~1 on Artix-7. Figures for other designs are as published; we did not re-run them. "
+    t = ["\\begin{table*}[t]\n\\centering\n\\caption{SLH-DSA-SHA2 at security category~1 on Artix-7. Figures for other designs are as published; our simulation of SLotH gives signing cycles within 0.4\\% of these. "
          "LUT counts follow different rules (see text).}\n\\label{tab:compare}\n\\begin{tabular}{lllrrrrrr}\n\\toprule\n"
          " & & & & & \\multicolumn{2}{c}{128s (cycles)} & \\multicolumn{2}{c}{128f (cycles)} \\\\\n"
          "Design & Hash hardware & Device & MHz & LUTs & sign & verify & sign & verify \\\\\n\\midrule\n"]
