@@ -25,7 +25,12 @@ set rtl_sv [list \
 set rtl_v [list $root/external/picorv32/picorv32.v $root/rtl/cpu/picorv32_wrapper.v]
 if {![file exists $root/external/picorv32/picorv32.v]} { puts "ERROR: run 'git submodule update --init' first"; exit 1 }
 
+# Optional: FPGA_DEFS="NO_ZK NO_ENGINE" builds a ladder level for the area table (extra Verilog defines);
+#           FPGA_TAG=name puts the results in out/<name>/ so that levels do not overwrite each other.
+set extra_defs {}
+if {[info exists ::env(FPGA_DEFS)]} { foreach d $::env(FPGA_DEFS) { lappend extra_defs $d } }
 set outroot $root/fpga/basys3/out
+if {[info exists ::env(FPGA_TAG)]} { set outroot $root/fpga/basys3/out/$::env(FPGA_TAG) }
 file mkdir $outroot
 set inc $outroot/include
 file mkdir $inc
@@ -34,6 +39,8 @@ set fh [open $inc/fw_config.svh w]
 puts $fh "`define FW_HEX_PATH \"[string map {\\ /} $fw]\""
 close $fh
 
+set defargs [list -verilog_define USE_MMCM]
+foreach d $extra_defs { lappend defargs -verilog_define $d }
 set summary {}
 foreach div $dividers {
   set mhz [format %.1f [expr {1000.0 / ($div / 8.0)}]]
@@ -47,7 +54,7 @@ foreach div $dividers {
   # include_dirs: fw_config.svh (generated) first, then the sha256 funcs header
   synth_design -top fpga_top -part $part -flatten_hierarchy rebuilt \
       -include_dirs [list $inc $root/rtl/sha256 $root/fpga/basys3] \
-      -verilog_define USE_MMCM -generic CORE_DIV_X8=$div
+      {*}$defargs -generic CORE_DIV_X8=$div
   write_checkpoint -force $odir/post_synth.dcp
   report_utilization -file $odir/utilization_synth.rpt
   opt_design

@@ -63,12 +63,29 @@ module fpga_top #(
     end
 
     // ---------------- SoC ----------------
+    // Ladder-level area builds (see docs/FPGA_RUNBOOK.md): -verilog_define NO_XSHA / NO_ZK / NO_ENGINE
+`ifdef NO_XSHA
+    localparam XSHA_EN = 0;
+`else
+    localparam XSHA_EN = 1;
+`endif
+`ifdef NO_ZK
+    localparam ZK_EN = 0;
+`else
+    localparam ZK_EN = 1;
+`endif
+`ifdef NO_ENGINE
+    localparam ENGINE_EN = 0;
+`else
+    localparam ENGINE_EN = 1;
+`endif
     wire trap, sim_finish, sim_pass;
     wire [63:0] cycles_out, insns_out;
     riscv_soc #(
         .MEM_WORDS    (32768),
         .FIRMWARE_HEX (`FW_HEX_PATH),
         .UART_EN      (1),
+        .XSHA_EN      (XSHA_EN), .ZK_EN (ZK_EN), .ENGINE_EN (ENGINE_EN),
         .UART_CLKS    ((CORE_KHZ * 1000 + UART_BAUD / 2) / UART_BAUD)
     ) u_soc (
         .clk(core_clk), .resetn(resetn),
