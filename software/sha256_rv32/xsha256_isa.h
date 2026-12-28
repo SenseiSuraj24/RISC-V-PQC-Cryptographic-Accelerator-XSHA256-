@@ -66,4 +66,20 @@ static inline uint32_t xsha256_getstate_bs(uint32_t index) {
   return val;
 }
 
+// ---- S4/S5: SLH-DSA block assembler and chain engine (custom-1 opcode 0x2B, rtl/pcpi/slh_engine.sv) ----
+//   slh.adrs  funct3=000  funct7 = 4|idx: ADRSc words (rs1, rs2 = memory-order words, byte-swapped by the unit)
+//   slh.msg   funct3=001  funct7 = 4|idx: message words M[2idx], M[2idx+1]
+//   slh.go    funct3=010  rs1 = first hash address, rs2 = number of chained steps; funct7 = 2 -> 32-byte message (H)
+//   slh.out   funct3=011  rs1 = word index 0..3; funct7 = 1: byte-swapped (memory order) result word
+static inline void slh_adrs0(uint32_t a, uint32_t b) { asm volatile(".insn r 0x2B, 0x0, 0x04, x0, %0, %1" : : "r"(a), "r"(b)); }
+static inline void slh_adrs1(uint32_t a, uint32_t b) { asm volatile(".insn r 0x2B, 0x0, 0x05, x0, %0, %1" : : "r"(a), "r"(b)); }
+static inline void slh_adrs2(uint32_t a)             { asm volatile(".insn r 0x2B, 0x0, 0x06, x0, %0, x0" : : "r"(a)); }
+static inline void slh_msg0(uint32_t a, uint32_t b)  { asm volatile(".insn r 0x2B, 0x1, 0x04, x0, %0, %1" : : "r"(a), "r"(b)); }
+static inline void slh_msg1(uint32_t a, uint32_t b)  { asm volatile(".insn r 0x2B, 0x1, 0x05, x0, %0, %1" : : "r"(a), "r"(b)); }
+static inline void slh_msg2(uint32_t a, uint32_t b)  { asm volatile(".insn r 0x2B, 0x1, 0x06, x0, %0, %1" : : "r"(a), "r"(b)); }
+static inline void slh_msg3(uint32_t a, uint32_t b)  { asm volatile(".insn r 0x2B, 0x1, 0x07, x0, %0, %1" : : "r"(a), "r"(b)); }
+static inline void slh_go(uint32_t hash0, uint32_t steps)   { asm volatile(".insn r 0x2B, 0x2, 0x00, x0, %0, %1" : : "r"(hash0), "r"(steps)); }
+static inline void slh_go32(uint32_t hash0, uint32_t steps) { asm volatile(".insn r 0x2B, 0x2, 0x02, x0, %0, %1" : : "r"(hash0), "r"(steps)); }
+static inline uint32_t slh_out(uint32_t idx) { uint32_t v; asm volatile(".insn r 0x2B, 0x3, 0x01, %0, %1, x0" : "=r"(v) : "r"(idx)); return v; }
+
 #endif // XSHA256_ISA_H
