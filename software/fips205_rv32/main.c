@@ -19,7 +19,7 @@
 #define NEGATIVE_TEST 1 /* 0: skip the tampered-signature run (halves simulation time of timing runs) */
 #endif
 #ifndef BACKEND_LIST
-#define BACKEND_LIST 15 /* bit0: S0 software, bit1: S2 XSHA256 v2, bit2: S1 Zbb/Zknh, bit3: S3 */
+#define BACKEND_LIST 15 /* bit0: S0 software, bit1: S2 XSHA256 v2, bit2: S1 Zbb/Zknh, bit3: S3, bit4: S4, bit5: S5 (S4/S5 need -DSLH_HW_ENGINE) */
 #endif
 
 
@@ -37,8 +37,8 @@ static int run_one(const char *set, const slh_param_t *prm, const uint8_t *pk, c
                    const uint8_t *msg, size_t msg_sz, const uint8_t *sig, size_t sig_sz)
 {
   int b, ok_all = 1;
-  static const char *bname[] = {"S0_sw_midstate", "S2_xsha256_v2", "S1_zbb_zknh", "S3_xsha256_v3"};
-  for (b = 0; b < 4; b++)
+  static const char *bname[] = {"S0_sw_midstate", "S2_xsha256_v2", "S1_zbb_zknh", "S3_xsha256_v3", "S4_slh_block", "S5_slh_chain"};
+  for (b = 0; b < 6; b++)
   {
     uint64_t c0, c1, i0, i1;
     int ok, neg;
