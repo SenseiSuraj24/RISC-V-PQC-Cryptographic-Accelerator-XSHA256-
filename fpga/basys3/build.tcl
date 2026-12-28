@@ -19,7 +19,7 @@ set part xc7a35tcpg236-1
 set rtl_sv [list \
   $root/rtl/sha256/sha256_constants.sv $root/rtl/sha256/sha256_round.sv \
   $root/rtl/sha256/sha256_schedule.sv  $root/rtl/sha256/sha256_core.sv \
-  $root/rtl/pcpi/xsha256_pcpi.sv       $root/rtl/pcpi/zbb_zknh_pcpi.sv \
+  $root/rtl/pcpi/slh_engine.sv $root/rtl/pcpi/xsha256_pcpi.sv $root/rtl/pcpi/zbb_zknh_pcpi.sv \
   $root/rtl/soc/cycle_counter.sv       $root/rtl/soc/soc_ram.sv $root/rtl/soc/uart_tx.sv \
   $root/rtl/soc/riscv_soc.sv           $root/fpga/basys3/fpga_top.sv ]
 set rtl_v [list $root/external/picorv32/picorv32.v $root/rtl/cpu/picorv32_wrapper.v]
