@@ -4,6 +4,8 @@
 
 Framing decided after the SLotH comparison (`docs/RELATED_WORK.md`): this is a **measurement study of an incremental SHA-256 instruction-set ladder for SLH-DSA on a small RISC-V core, validated on real hardware**, not a claim of the fastest or first accelerator.
 
+> **Update after Wang et al. (SAC 2019, ePrint 2018/1225) was read in full (see the top of `docs/RELATED_WORK.md`).** A step-by-step accelerator ladder on a RISC-V core, including a stored first-block (midstate) and a WOTS chain unit, already exists for XMSS. So "a measured ladder" and "restoring the seed state" are **not** new ideas and contributions 1 and 2 below must be reworded: what remains ours is SLH-DSA (FIPS 205) instead of XMSS, custom instructions instead of a bus peripheral, the standard Zbb/Zknh baseline on the same core, and the per-level cycle and instruction breakdown, all board-verified. Steps 1 (S4 128s board run) and 2 (per-level Vivado area) are done; power (step 3) and the SLotH re-run (step 4) are still open. The manuscript itself now lives in `paper/`; this outline is the earlier plan.
+
 ## Working title options
 * "How much hardware does SLH-DSA need? An instruction-set ladder from software to a chain engine on a low-cost FPGA RISC-V core"
 * "Measuring where the cycles go: SHA-256 extensions for SLH-DSA on PicoRV32, from Zknh to a WOTS+ chain engine"
