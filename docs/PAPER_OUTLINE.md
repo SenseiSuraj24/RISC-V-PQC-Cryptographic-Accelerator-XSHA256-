@@ -41,7 +41,7 @@ On a small RISC-V core, speeding up the SHA-256 compression alone gives about 6x
 | Table: cycles, verify/sign/keygen, 128s and 128f | `docs/RESULTS_TABLES.md` | done; S4 128s sign/keygen n/a (one more board run) |
 | Table: instruction counts and CPI | same | done |
 | Figure: speed-up ladder (log-scale bars) | same | to draw |
-| Figure: cycle breakdown stacked bars (hash, hook CPU, copies, library) for S0, S3, S5 | `experiments/fips205/profile_*.txt` | S0 profile missing (S3 and S5 exist) |
+| Figure: cycle breakdown stacked bars for S0, S3, S5 | `experiments/fips205/cycle_breakdown_128s_verify.md` | data done, figure to draw |
 | Table: SLotH comparison | `docs/RELATED_WORK.md` | done (published numbers only) |
 | Table: Vivado area/timing/power | `experiments/synthesis/basys3_phase3/` | done; power is an estimate |
 | Figure: block diagram of the SoC and the engine | to draw | to draw |
@@ -50,10 +50,10 @@ On a small RISC-V core, speeding up the SHA-256 compression alone gives about 6x
 | gap | owner | effort |
 |---|---|---|
 | Measure board power (USB power meter, idle vs running S5 sign) | you | 15 min |
-| Run `p3_full_128f` with S4 only plus a 128s S4 sign/keygen image (fills the n/a cells) | me (image) + you (board) | 1 hour |
-| S0 profile of 128f signing (stacked-bar baseline) | me (simulation, about 40 min) | small |
+| Run `p3_full_128s_s4.mem` on the board (image is built and committed; steps in FPGA_RUNBOOK section 6.2) | you | 1 hour |
+| ~~S0 profile (stacked-bar baseline)~~ | done for 128s verify at S0/S3/S5: `experiments/fips205/cycle_breakdown_128s_verify.md` | done |
 | Read the not-yet-read related papers (RVSLH, PESA, SHA2+ for OpenTitan, XMSS RISC-V) | me | medium; some are paywalled (IEEE) and need your access |
 | Run SLotH's open-source simulation on our KAT to replace published numbers with a re-measurement | blocked in this environment (running third-party build scripts was not permitted); you can run `make veri` in `slh-dsa/sloth` with a RISC-V toolchain and Verilator and send the output | 1 hour |
-| Per-level Vivado area (S1, S2, S3 bitstreams) for the ladder table | you (3 builds) | 1 hour |
+| Per-level Vivado area: four builds with `FPGA_DEFS` (RTL switches are in; FPGA_RUNBOOK section 6.3) | you | 1 hour |
 | First real CI run on GitHub | you push, I fix | small |
 | Decide target venue and page limit | you | decision |
