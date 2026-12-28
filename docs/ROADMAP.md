@@ -3,7 +3,7 @@
 
 *Status snapshot verified on 2026-12-22. Everything marked "verified" was run in a fresh container for this document; everything marked "estimate" is derived arithmetic or judgement and must be confirmed by measurement.*
 
-> **Parts 2 and 9 describe the project as it was on that date.** Phases 0 to 2 and the FPGA work have been done since, apart from the literature check (0.7). For the current state read the status updates at the end of this file and `docs/FPGA_RUNBOOK.md`.
+> **Parts 2 and 9 describe the project as it was on that date.** Phases 0 to 3 and the FPGA work have been done since, apart from the literature check (0.7). For the current state read the status updates at the end of this file and `docs/FPGA_RUNBOOK.md`.
 
 ---
 
@@ -325,6 +325,8 @@ Effort assumes three people working part-time; "w" = calendar weeks. Phases 0–
 
 ## Phase 3 — SLH-DSA-aware instructions: S4 and S5 (≈ 4 w)
 
+> **Done** for n = 16 (128s and 128f). See the Phase 3 status update at the end of this file.
+
 * Block assembler and auto-padding (S4), then chain controller and `slh.chain` (S5).
 * Proofs: digest equals the software `F` for random addresses/nodes; every step count 0–15; boundaries on the hash-address field; reset during a chain.
 * Re-run the whole workload; produce the **ladder table** (S0…S5 × keygen/sign/verify × 128s/128f).
@@ -548,9 +550,22 @@ Phase 2 is done; the Vivado numbers are in the FPGA status update below. Details
 
 ## FPGA status update (27 December 2026)
 
+> Written before Phase 3. "Current" below means the sliding-window design without the engine.
+
 The SoC runs on a Basys 3, built with Vivado 2017.4. Full evidence table: `docs/FPGA_RUNBOOK.md`, section 5.
 
 * **Clock and area:** the first version (indexed schedule) met timing at 50 MHz with 4,106 LUTs. The current version (sliding-window schedule) meets timing at **83.3 MHz with 3,364 LUTs**, 32 BRAM tiles and no DSPs. 90.9 MHz misses by 0.097 ns.
 * **Board runs at 50 MHz (indexed schedule):** verify, sign and keygen for 128s and 128f pass on all four backends. S3 signing is **6.6× over software and 3.2× over Zbb/Zknh** (128s: 122 s against 810 s).
 * **Board runs at 83.3 MHz (current design):** selftest and 128s verify pass with unchanged cycle counts; S3 verify takes 0.082 s.
-* **Still open:** sign, keygen and 128f at 83.3 MHz; measured power; 192/256-bit parameter sets; the literature check (0.7); Phase 3 (S4 and S5).
+* **Still open:** sign, keygen and 128f at 83.3 MHz; measured power; 192/256-bit parameter sets; the literature check (0.7). Phase 3 (S4 and S5) has been done since.
+
+
+## Phase 3 status update (28 December 2026)
+
+S4 (block assembler) and S5 (WOTS+ chain engine) are in RTL and have run on the Basys 3. Details: `docs/PHASE3_REPORT.md`.
+
+* **Clock and area:** 90.9 MHz meets timing (WNS +0.315 ns); 100 MHz misses by 0.788 ns. The SoC uses 4,064 LUTs, 2,906 flip-flops and 32 BRAM tiles, about 700 LUTs more than without the engine.
+* **Signing on S5:** 7.71 s for 128s and 0.39 s for 128f. In cycles that is 58× and 55× faster than software, 28× and 27× faster than Zbb/Zknh, and 8.7× and 8.2× faster than S3.
+* **Correctness:** all four Phase 3 images pass on the board, including sign and keygen against the known-answer data. The new proof (7 of 7) is mutation-tested.
+* **What limits speed now:** CPU work outside the hash. Signing costs about 334 cycles per hash (128f), against 87 in the engine. Multi-block `T_l` is still in software.
+* **Still open:** tamper rejection on S4 and S5; 128s sign and keygen on S4; measured power; 192/256-bit parameter sets; the literature check (0.7), with SLotH as the closest prior work.

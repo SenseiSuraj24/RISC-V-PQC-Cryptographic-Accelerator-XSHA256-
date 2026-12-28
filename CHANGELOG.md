@@ -2,14 +2,17 @@
 
 All notable changes and architectural decisions for the RISC-V PQC XSHA256 project are documented in this file.
 
-## [Unreleased] - 2026-12-27
+## [Unreleased] - 2026-12-28
 ### Added
+- SLH-DSA block assembler (S4) and WOTS+ chain engine (S5) in `rtl/pcpi/slh_engine.sv`, with new `custom-1` instructions, library hooks and a seventh, mutation-tested proof. n = 16 only (128s and 128f).
+- Phase 3 board results at 90.9 MHz: S5 signs in 7.71 s (128s) and 0.39 s (128f), 8.7x and 8.2x fewer cycles than S3.
 - FIPS 205 library that passes the NIST ACVP tests (`software/fips205/`) on bare-metal RV32I, with four SHA-256 backends (S0 software, S1 Zbb/Zknh, S2, S3).
 - S3 instructions `savemid`, `loadmid`, `load2` and a byte-swap flag, with a mutation-tested proof (six proofs in total).
 - Basys 3 top level, Vivado batch flow, firmware images, capture script and runbook (`fpga/basys3/`, `docs/FPGA_RUNBOOK.md`).
 - Board results: verify, sign and keygen for 128s and 128f at 50 MHz on the indexed schedule; selftest and 128s verify at 83.3 MHz on the sliding-window schedule.
 
 ### Changed
+- With the engine, the highest clock that met timing is 90.9 MHz and the SoC uses 4,064 LUTs (83.3 MHz and 3,364 LUTs without it).
 - SHA-256 message schedule is now a sliding window. Highest clock that met timing: 50 MHz to 83.3 MHz. SoC area: 4,106 to 3,364 LUTs. Cycle counts unchanged for the selftest and 128s verify.
 - SoC RAM is now block RAM (32 tiles).
 
