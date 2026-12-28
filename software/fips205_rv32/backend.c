@@ -7,11 +7,11 @@ uint64_t g_st_hash_cycles; /* cycles spent inside the compression dispatcher (PR
 #endif
 
 volatile int g_backend = BK_SW;
-uint32_t g_st_calls, g_st_hw_blocks, g_st_replay, g_st_fallback;
+uint32_t g_st_calls, g_st_hw_blocks, g_st_replay, g_st_fallback, g_st_engine;
 
 void backend_stats_reset(void)
 {
-  g_st_calls = g_st_hw_blocks = g_st_replay = g_st_fallback = 0;
+  g_st_calls = g_st_hw_blocks = g_st_replay = g_st_fallback = g_st_engine = 0;
 #ifdef PROFILE
   g_st_hash_cycles = 0;
 #endif
@@ -315,7 +315,7 @@ void sha2_256_compress(void *v)
 
 static void sha2_256_compress_inner(void *v)
 {
-  if (g_backend == BK_XSHA_V3)
+  if (g_backend >= BK_XSHA_V3)
   {
     xsha_v3_compress((uint32_t *)v);
     return;
@@ -329,3 +329,95 @@ static void sha2_256_compress_inner(void *v)
   if (g_backend == BK_ZK) { slh_zk_compress256(v); return; }
   slh_sw_compress256(v);
 }
+
+#ifdef SLH_HW_ENGINE
+/* ============ S4/S5: hooks called from the (build-time patched) library hash functions ============
+ * A hook returns 0 (and the library's own code runs) unless the hardware can do exactly this call:
+ * n == 16 and the engine's MID register holds this context's PK.seed chaining value. */
+#include "slh_var.h"
+
+static inline int hw_ready(const slh_var_t *var)
+{
+  const uint32_t *s = var->sha2_256_pk_seed.s;
+  return g_backend >= BK_XSHA_V4 && var->prm->n == 16 && mid_valid &&
+         s[0] == mid_raw[0] && s[1] == mid_raw[1] && s[2] == mid_raw[2] && s[3] == mid_raw[3] &&
+         s[4] == mid_raw[4] && s[5] == mid_raw[5] && s[6] == mid_raw[6] && s[7] == mid_raw[7];
+}
+
+/* ADRSc (22 bytes) straight from the ADRS words: bytes [3], [8..15], [19..31] of the 32-byte address.
+ * Word-wise shifts instead of the library's 22 single-byte copies. */
+static inline void hw_adrs_load(const slh_var_t *var)
+{
+  const uint32_t *x = var->adrs->u32;
+  slh_adrs0((x[0] >> 24) | (x[2] << 8), (x[2] >> 24) | (x[3] << 8));
+  slh_adrs1((x[3] >> 24) | ((x[4] >> 24) << 8) | (x[5] << 16), (x[5] >> 16) | (x[6] << 16));
+  slh_adrs2((x[6] >> 16) | (x[7] << 16));
+}
+
+static inline uint32_t rd32(const uint8_t *p, int k)
+{
+  if (((uintptr_t)p & 3) == 0) return ((const uint32_t *)p)[k];
+  return (uint32_t)p[4 * k] | ((uint32_t)p[4 * k + 1] << 8) | ((uint32_t)p[4 * k + 2] << 16) | ((uint32_t)p[4 * k + 3] << 24);
+}
+static inline void hw_msg_lo(const uint8_t *m) { slh_msg0(rd32(m, 0), rd32(m, 1)); slh_msg1(rd32(m, 2), rd32(m, 3)); }
+static inline void hw_msg_hi(const uint8_t *m) { slh_msg2(rd32(m, 0), rd32(m, 1)); slh_msg3(rd32(m, 2), rd32(m, 3)); }
+static inline void hw_out16(uint8_t *h)
+{
+  uint32_t w0 = slh_out(0), w1 = slh_out(1), w2 = slh_out(2), w3 = slh_out(3);
+  if (((uintptr_t)h & 3) == 0) { ((uint32_t *)h)[0] = w0; ((uint32_t *)h)[1] = w1; ((uint32_t *)h)[2] = w2; ((uint32_t *)h)[3] = w3; }
+  else
+  {
+    uint32_t w[4]; int i; w[0] = w0; w[1] = w1; w[2] = w2; w[3] = w3;
+    for (i = 0; i < 16; i++) h[i] = (uint8_t)(w[i >> 2] >> (8 * (i & 3)));
+  }
+}
+
+int slh_hw_f(const slh_var_t *var, uint8_t *h, const uint8_t *m1)
+{
+  if (!hw_ready(var)) return 0;
+  hw_adrs_load(var);
+  hw_msg_lo(m1);
+  slh_go(bswap32(var->adrs->u32[7]), 1);
+  hw_out16(h);
+  g_st_calls++; g_st_hw_blocks++; g_st_engine++;
+  return 1;
+}
+
+int slh_hw_h(const slh_var_t *var, uint8_t *h, const uint8_t *m1, const uint8_t *m2)
+{
+  if (!hw_ready(var)) return 0;
+  hw_adrs_load(var);
+  hw_msg_lo(m1);
+  hw_msg_hi(m2);
+  slh_go32(bswap32(var->adrs->u32[7]), 1);
+  hw_out16(h);
+  g_st_calls++; g_st_hw_blocks++; g_st_engine++;
+  return 1;
+}
+
+int slh_hw_chain(const slh_var_t *var, uint8_t *tmp, const uint8_t *x, uint32_t i, uint32_t s)
+{
+  if (!hw_ready(var)) return 0;
+  hw_adrs_load(var);
+  hw_msg_lo(x);
+  if (g_backend >= BK_XSHA_V5)
+  {
+    slh_go(i, s);                       /* the whole chain in hardware */
+    g_st_engine++;
+  }
+  else
+  {
+    uint32_t j;                         /* S4: one engine call per F, result goes through memory */
+    for (j = 0; j < s; j++)
+    {
+      if (j) hw_msg_lo(tmp);
+      slh_go(i + j, 1);
+      if (j + 1 < s) hw_out16(tmp);
+      g_st_engine++;
+    }
+  }
+  hw_out16(tmp);
+  g_st_calls += s; g_st_hw_blocks += s;
+  return 1;
+}
+#endif
