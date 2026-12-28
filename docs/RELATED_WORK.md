@@ -1,0 +1,47 @@
+# Related work and honest positioning
+
+Sources read in full: Saarinen, "Accelerating SLH-DSA by Two Orders of Magnitude with a Single Hash Unit" (SLotH, CRYPTO 2024, IACR ePrint 2024/367; read via the copy in the NIST PQC conference proceedings and the project README, because iacr.org served a bot challenge that was not bypassed). Read only as slides/abstracts: SPHINCSLET (NIST 2025 talk, 18 slides, numbers only as plots) and Crypto-RV (arXiv 2602.04415, 6 pages). Search snippets only, not yet read: RVSLH (CityU HK), the SHA2+ OpenTitan accelerator [29 in SLotH], PESA, the XMSS-on-RISC-V work. **A final literature table needs those to be read too.**
+
+## 1. The closest work: SLotH
+SLotH is a memory-mapped SLH-DSA accelerator beside a small RISC-V core (Ibex, RV32IMC). Its SHA2-256 unit already does what our S4/S5 do: it stores the PK.seed chaining value ("key-dependent IV"), extracts the 22-byte ADRSc from a held ADRS, formats F/PRF/H/T_l blocks (with an unaligned-write mirror for the 22-byte offset), pads automatically, and runs Winternitz chains autonomously (hash address incremented, at most 2 extra cycles per iteration). A compression takes 64 cycles. It supports all 12 parameter sets (SHA2-512 unit for categories 3/5) and has a side-channel-protected SHAKE option.
+
+**So the idea "build the SLH-DSA block in hardware and iterate chains autonomously" is not new, and must not be claimed as new.**
+
+## 2. Numbers side by side (cycles, SHA2 category 1, no side-channel protection)
+| | SLotH (Ibex RV32IMC, XC7A100T, 100 MHz) | This work, S5 (PicoRV32 RV32I, XC7A35T, 90.9 MHz, board) | ratio ours / SLotH |
+|---|---|---|---|
+| 128f keygen | 358,494 | 1,199,310 | 3.3x |
+| 128f sign | 9,127,150 | 35,576,802 | 3.9x |
+| 128f verify | 691,186 | 3,112,742 | 4.5x |
+| 128s keygen | 22,709,640 | 75,364,974 | 3.3x |
+| 128s sign | 190,085,952 | 701,126,100 | 3.7x |
+| 128s verify | 268,445 | 1,200,682 | 4.5x |
+| 128s sign, wall clock | 1.90 s at 100 MHz | 7.71 s | 4.1x |
+| 128f sign, wall clock | 0.091 s | 0.391 s | 4.3x |
+| cycles per high-level hash (128s sign) | 87 | about 321 | 3.7x |
+
+**SLotH is about 3.3x–4.5x faster than our S5 in every row.** Their per-hash cost (87 cycles) is essentially the 64-cycle compression plus a little; ours is about 320 because the CPU still spends most of its time around each engine call (section 3). No claim of being faster than, or better than, SLotH is supportable.
+
+Caveats that make the comparison less one-sided (state them, do not use them to hide the gap):
+* Different CPUs. Ibex is a pipelined RV32IMC core (CPI near 1); PicoRV32 is a multi-cycle RV32I core (CPI 4.19 here) with no multiplier and no compressed instructions. Part of our overhead is the core, not the instruction set. Instruction counts (not cycles) are the fairer measure of the software work: S5 128f sign executes 6.76M instructions.
+* Different FPGA part and tool version (Vivado 2023.2 vs 2017.4).
+* Area (published): CPU + SHA2-256 unit about 3,023 + 2,463 = 5,486 LUTs on Artix-7 (their Table 3); full system with all algorithms 14,428 LUTs. Ours: 4,064 LUTs for the complete SoC (CPU, XSHA256 unit with engine, Zbb/Zknh coprocessor, UART) after place and route, 32 BRAM tiles for both. Different counting rules (Vivado post-route vs their synthesis table), so only "same order of magnitude, ours not larger" can be said.
+* They support 12 parameter sets; we support 2 (n = 16) in hardware.
+
+## 3. What the other works are
+* **SPHINCSLET** (Deshpande et al.): standalone FPGA accelerator (not an ISA extension), SHA2 variant 6K–15K LUTs, claims the fastest SHA2-based SLH-DSA hardware (2–4x signing speed-up over earlier hardware). A different design point: bigger and faster, no CPU.
+* **RVSLH** (CityU HK): custom RISC-V SIMD instructions, but for Keccak/SHAKE variants, not SHA2.
+* **Crypto-RV** (arXiv 2602.04415): a general multi-hash RISC-V co-processor (34,704 LUTs on a ZCU102 at 160 MHz), not SLH-DSA-specific.
+* **SHA2+ OpenTitan accelerator** [SLotH ref 29]: 64-cycle SHA2-256 plus firmware, 4.95M cycles for 256s verify; SLotH attributes the gap to firmware bottlenecks and missing hash-formatting hardware. This is the same effect we measured in S3 (hash fast, rest slow).
+
+## 4. What this work can honestly claim
+1. **A tightly coupled instruction-set extension** (PCPI/custom opcodes) rather than a memory-mapped peripheral, on a core and board that nearly every student lab owns (Basys 3, 4,064 LUTs, 19.5% of the part).
+2. **A measured ladder on one core and one library**: S0 software, S1 the ratified Zbb/Zknh scalar crypto instructions, S2 a baseline SHA-256 instruction set, S3 +midstate/load2/swap, S4 +block assembler, S5 +chain engine; all verified against known-answer data on the board. The standard-instruction baseline (S1) is something SLotH does not report. Caveat: our S1 sits behind PicoRV32's slow coprocessor handshake.
+3. **A quantified decomposition of where the time goes**, step by step (hash, glue, library), including the finding that a fast hash instruction alone gives only 6x and most of the rest needs hardware message formatting.
+4. **A reproducible, fully open artefact** with proofs (mutation-tested), scripts and board logs.
+5. What it is *not*: faster, smaller or more complete than SLotH. A reviewer who knows SLotH will ask for the comparison in section 2 first; the paper must contain it.
+
+## 5. What would make the work stronger
+* Close the gap to SLotH's per-hash cost (Phase 4, `docs/PHASE4_PLAN.md`): if S5 reaches within about 1.5x of SLotH on a weaker core, "tight ISA integration achieves comparable results at lower area" becomes a defensible, interesting claim; as is, it is not.
+* Report instruction counts as well as cycles, to separate the effect of the core from the effect of the extension.
+* Run SLotH itself in Verilator on the same firmware KAT to avoid relying on published numbers.
