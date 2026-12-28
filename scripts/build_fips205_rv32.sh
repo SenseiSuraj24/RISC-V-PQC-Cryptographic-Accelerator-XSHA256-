@@ -39,6 +39,27 @@ grep -q slh_sw_compress256 "$B/sha2_256_patched.c" || { echo "patch failed"; exi
 } > "$B/sha2_256_zk.c"
 grep -q "zk_sha256sum1(e)" "$B/sha2_256_zk.c" && grep -q "zk_sha256sig1(xe)" "$B/sha2_256_zk.c" && grep -q slh_zk_compress256 "$B/sha2_256_zk.c" || { echo "zk patch failed"; exit 1; }
 
+# S4/S5 hooks: a patched COPY of slh_sha2.c gets four one-line hook calls (the vendored file is untouched).
+# Active only when built with -DSLH_HW_ENGINE and a backend >= S4 is selected; otherwise the library code runs.
+python3 - "$L/slh_sha2.c" "$B/slh_sha2_patched.c" <<'PY'
+import sys
+s = open(sys.argv[1]).read()
+def rep(a, b):
+    global s
+    assert s.count(a) == 1, "hook anchor not found exactly once: " + a[:50]
+    s = s.replace(a, b)
+rep('#include "slh_var.h"\n', '#include "slh_var.h"\n#ifdef SLH_HW_ENGINE\nint slh_hw_f(const slh_var_t *var, uint8_t *h, const uint8_t *m1);\nint slh_hw_h(const slh_var_t *var, uint8_t *h, const uint8_t *m1, const uint8_t *m2);\nint slh_hw_chain(const slh_var_t *var, uint8_t *tmp, const uint8_t *x, uint32_t i, uint32_t s);\n#endif\n')
+rep('  /* set initial address */\n  adrs_set_hash_address(var, i);\n',
+    '#ifdef SLH_HW_ENGINE\n  if (slh_hw_chain(var, tmp, x, i, s)) return;\n#endif\n  /* set initial address */\n  adrs_set_hash_address(var, i);\n')
+rep('  sha2_256_copy(&sha2, &var->sha2_256_pk_seed);\n  sha2_256_adrsc(&sha2, var);\n  sha2_256_update(&sha2, var->sk_seed, n);\n',
+    '#ifdef SLH_HW_ENGINE\n  if (slh_hw_f(var, h, var->sk_seed)) return;\n#endif\n  sha2_256_copy(&sha2, &var->sha2_256_pk_seed);\n  sha2_256_adrsc(&sha2, var);\n  sha2_256_update(&sha2, var->sk_seed, n);\n')
+rep('{\n  sha2_256_tl(var, h, m1, var->prm->n);\n}',
+    '{\n#ifdef SLH_HW_ENGINE\n  if (slh_hw_f(var, h, m1)) return;\n#endif\n  sha2_256_tl(var, h, m1, var->prm->n);\n}')
+rep('  sha2_256_copy(&sha2, &var->sha2_256_pk_seed);\n  sha2_256_adrsc(&sha2, var);\n  sha2_256_update(&sha2, m1, n);\n  sha2_256_update(&sha2, m2, n);\n',
+    '#ifdef SLH_HW_ENGINE\n  if (slh_hw_h(var, h, m1, m2)) return;\n#endif\n  sha2_256_copy(&sha2, &var->sha2_256_pk_seed);\n  sha2_256_adrsc(&sha2, var);\n  sha2_256_update(&sha2, m1, n);\n  sha2_256_update(&sha2, m2, n);\n')
+open(sys.argv[2], "w").write(s)
+PY
+
 CFLAGS="$TARGET -march=rv32i -mabi=ilp32 $OPT -ffreestanding -fno-builtin -nostdlib \
  -ffunction-sections -fdata-sections -std=gnu99 \
  -I$ROOT/software/rt/include -I$L -I$ROOT/software/sha256_rv32 -I$ROOT/software/fips205_rv32 $EXTRA"
@@ -49,7 +70,7 @@ $CC $CFLAGS -Wl,--gc-sections -Wl,-T,"$ROOT/software/sha256_rv32/linker.ld" \
   "$ROOT/software/fips205_rv32/$MAIN" "$ROOT/software/fips205_rv32/backend.c" \
   "$ROOT/software/rt/rt.c" \
   "$B/sha2_256_patched.c" "$B/sha2_256_zk.c" "$L/sha2_512.c" "$L/sha3_api.c" "$L/sha3_f1600.c" \
-  "$L/slh_dsa.c" "$L/slh_prehash.c" "$L/slh_sha2.c" "$L/slh_shake.c"
+  "$L/slh_dsa.c" "$L/slh_prehash.c" "$B/slh_sha2_patched.c" "$L/slh_shake.c"
 
 $OBJCOPY -O binary "$B/fw.elf" "$B/fw.bin"
 python3 - "$B/fw.bin" "$B/firmware.hex" <<'PY'
