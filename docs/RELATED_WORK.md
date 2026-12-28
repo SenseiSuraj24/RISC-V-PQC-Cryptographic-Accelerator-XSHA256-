@@ -1,5 +1,11 @@
 # Related work and honest positioning
 
+> **Update (28 December 2026): three papers were read in full text, and one of them narrows our claims.**
+> * **Wang et al., "XMSS and Embedded Systems: XMSS Hardware Accelerators for RISC-V" (SAC 2019, ePrint 2018/1225) is the closest work in method.** The note further down that no XMSS-on-RISC-V paper could be identified is out of date. On one VexRiscv (Murax) system on a Cyclone V board they add, step by step: SHA-256; SHA-256 with fixed XMSS padding and an optional stored first block (our S3 midstate idea); a WOTS chain unit (our S5 idea); a leaf unit. Key generation gains 3.8x, 5.4x, 23.9x and 54.1x in wall-clock time (their Table 6). They also report that moving data to the accelerator can cost more than the hash.
+> * **So neither "a measured ladder" nor "restoring the seed state" is new as an idea.** What remains ours: SLH-DSA (FIPS 205) instead of XMSS, custom instructions instead of a bus peripheral, the standard Zbb/Zknh baseline on the same core, and the cycle and instruction breakdown per level.
+> * **SLotH**: every cycle count in section 2 was checked against its Table 5, and the 3,023 + 2,463 LUTs against its Table 3.
+> * **SPHINCSLET** (Table 6, SHA2, XC7A200T at 110 MHz, no CPU): 128s 6,767 LUTs, sign 93,893,056 cycles, verify 179,919; 128f 6,787 LUTs, sign 5,030,577, verify 536,769. S5 needs 7.5x / 6.7x and 7.1x / 5.8x as many cycles.
+
 Sources read in full: Saarinen, "Accelerating SLH-DSA by Two Orders of Magnitude with a Single Hash Unit" (SLotH, CRYPTO 2024, IACR ePrint 2024/367; read via the copy in the NIST PQC conference proceedings and the project README, because iacr.org served a bot challenge that was not bypassed). Read only as slides/abstracts: SPHINCSLET (NIST 2025 talk, 18 slides, numbers only as plots) and Crypto-RV (arXiv 2602.04415, 6 pages). Search snippets only, not yet read: RVSLH (CityU HK), the SHA2+ OpenTitan accelerator [29 in SLotH], PESA, the XMSS-on-RISC-V work. **A final literature table needs those to be read too.**
 
 ## 1. The closest work: SLotH
@@ -56,6 +62,6 @@ Caveats that make the comparison less one-sided (state them, do not use them to 
 | **SLotH** side-channel remark (Saarinen) | SLH-DSA with CPU-side hashing can leak SK.seed through side channels | Applies to our S0-S3 and also S4/S5 (SK.seed passes through CPU registers); state as a limitation | read in the NIST copy |
 | OpenTitan | Supports SPHINCS+ verification using its general-purpose hash accelerator; its SHA-2 block is less side-channel hardened than its SHAKE block | Context for deployment; no SHA2+ cycle count was found, so none is quoted | blog and talk only |
 
-Not found: no source named "PESA" for SLH-DSA turned up in two searches, and no XMSS-on-RISC-V paper was identified with certainty. Neither is cited anywhere until a real reference is in hand; the earlier mentions came from search snippets only.
+Not found: no source named "PESA" for SLH-DSA turned up in two searches. It is not cited anywhere until a real reference is in hand. (The XMSS-on-RISC-V paper has since been found and read: see the update at the top.)
 
-Still to do before submission: read the full texts of SPHINCSLET (open access via ePrint) and Trident for their cycle and area tables; IEEE TVLSI (RVSLH) needs institutional access.
+Still to do before submission: read the full text of Trident for its cycle and area tables (SPHINCSLET is done); IEEE TVLSI (RVSLH) needs institutional access.
