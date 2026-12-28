@@ -61,6 +61,14 @@ foreach div $dividers {
   place_design
   phys_opt_design
   route_design
+  # Only if routing misses setup timing: one post-route optimisation pass. It re-places and re-routes the worst paths
+  # without changing the logic. Builds that already meet timing skip it and stay as they were.
+  set wns_routed [get_property SLACK [get_timing_paths -max_paths 1 -setup]]
+  if {$wns_routed < 0} {
+    puts ">>> $mhz MHz: WNS = $wns_routed ns after routing, running post-route phys_opt_design"
+    phys_opt_design -directive AggressiveExplore
+  }
+  report_route_status -file $odir/route_status.rpt
   write_checkpoint -force $odir/post_route.dcp
   report_utilization    -file $odir/utilization.rpt
   report_utilization -hierarchical -file $odir/utilization_hier.rpt
