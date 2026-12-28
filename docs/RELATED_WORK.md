@@ -45,3 +45,17 @@ Caveats that make the comparison less one-sided (state them, do not use them to 
 * Close the gap to SLotH's per-hash cost (Phase 4, `docs/PHASE4_PLAN.md`): if S5 reaches within about 1.5x of SLotH on a weaker core, "tight ISA integration achieves comparable results at lower area" becomes a defensible, interesting claim; as is, it is not.
 * Report instruction counts as well as cycles, to separate the effect of the core from the effect of the extension.
 * Run SLotH itself in Verilator on the same firmware KAT to avoid relying on published numbers.
+
+## Additional works read (abstract level, checked against the source page)
+
+| Work | What it is | Relevance | Read |
+|---|---|---|---|
+| **Trident**, Bao, Ennis, Morozov, Xie, IEEE FCCM 2026, ePrint 2026/837 | FPGA accelerator for the XMSS tree and WOTS+ chains of SLH-DSA; a "triangle hash unit" runs up to three hashes in parallel; caching scheme for intermediate values; all parameter sets; up to 8.6x faster signing, 5.4x faster verification; 34.6x area-delay product on UltraScale+ for 128s | Newest standalone accelerator; shows that parallel hash units, not only fused chains, are the other route. Must be cited and compared in text; they report speed-ups against a baseline we have not checked | abstract only |
+| **SPHINCSLET**, Deshpande et al., ACM TECS 2025, ePrint 2025/621 | Standard-compliant parameterizable accelerator; Artix-7; SHAKE256 version under 10.8K LUTs; SHA-2 version 6K-15K LUTs and 2x-4x faster signing than existing SHA-2 SLH-DSA hardware; claims the fastest SHA-2 SLH-DSA to date | Same FPGA family as ours but a standalone accelerator without a CPU in the loop; their SHA-2 area (6K-15K LUTs) is larger than our whole SoC (4.1K) while signing is much faster; cycle numbers must be read from the paper's tables before a table row is written | abstract only |
+| **RVSLH**, IEEE TVLSI 2025 | RISC-V processor with custom SIMD instructions and units for Keccak, for SHAKE-based SLH-DSA | Closest in spirit (ISA extension) but SHAKE only, so the SHA-2 variants studied here are not covered; no cycle figures found in the search results | abstract only |
+| **SLotH** side-channel remark (Saarinen) | SLH-DSA with CPU-side hashing can leak SK.seed through side channels | Applies to our S0-S3 and also S4/S5 (SK.seed passes through CPU registers); state as a limitation | read in the NIST copy |
+| OpenTitan | Supports SPHINCS+ verification using its general-purpose hash accelerator; its SHA-2 block is less side-channel hardened than its SHAKE block | Context for deployment; no SHA2+ cycle count was found, so none is quoted | blog and talk only |
+
+Not found: no source named "PESA" for SLH-DSA turned up in two searches, and no XMSS-on-RISC-V paper was identified with certainty. Neither is cited anywhere until a real reference is in hand; the earlier mentions came from search snippets only.
+
+Still to do before submission: read the full texts of SPHINCSLET (open access via ePrint) and Trident for their cycle and area tables; IEEE TVLSI (RVSLH) needs institutional access.
