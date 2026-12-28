@@ -3,12 +3,12 @@
 Sources read in full: Saarinen, "Accelerating SLH-DSA by Two Orders of Magnitude with a Single Hash Unit" (SLotH, CRYPTO 2024, IACR ePrint 2024/367; read via the copy in the NIST PQC conference proceedings and the project README, because iacr.org served a bot challenge that was not bypassed). Read only as slides/abstracts: SPHINCSLET (NIST 2025 talk, 18 slides, numbers only as plots) and Crypto-RV (arXiv 2602.04415, 6 pages). Search snippets only, not yet read: RVSLH (CityU HK), the SHA2+ OpenTitan accelerator [29 in SLotH], PESA, the XMSS-on-RISC-V work. **A final literature table needs those to be read too.**
 
 ## 1. The closest work: SLotH
-SLotH is a memory-mapped SLH-DSA accelerator beside a small RISC-V core (Ibex, RV32IMC). Its SHA2-256 unit already does what our S4/S5 do: it stores the PK.seed chaining value ("key-dependent IV"), extracts the 22-byte ADRSc from a held ADRS, formats F/PRF/H/T_l blocks (with an unaligned-write mirror for the 22-byte offset), pads automatically, and runs Winternitz chains autonomously (hash address incremented, at most 2 extra cycles per iteration). A compression takes 64 cycles. It supports all 12 parameter sets (SHA2-512 unit for categories 3/5) and has a side-channel-protected SHAKE option.
+SLotH is a memory-mapped SLH-DSA accelerator beside a small RV32IMC control core (its own "pug" core in the open-source release; the paper says any RV32IMC core such as Ibex or VeeR can replace it, and uses Ibex only as the ASIC area baseline). Its SHA2-256 unit already does what our S4/S5 do: it stores the PK.seed chaining value ("key-dependent IV"), extracts the 22-byte ADRSc from a held ADRS, formats F/PRF/H/T_l blocks (with an unaligned-write mirror for the 22-byte offset), pads automatically, and runs Winternitz chains autonomously (hash address incremented, at most 2 extra cycles per iteration). A compression takes 64 cycles. It supports all 12 parameter sets (SHA2-512 unit for categories 3/5) and has a side-channel-protected SHAKE option.
 
 **So the idea "build the SLH-DSA block in hardware and iterate chains autonomously" is not new, and must not be claimed as new.**
 
 ## 2. Numbers side by side (cycles, SHA2 category 1, no side-channel protection)
-| | SLotH (Ibex RV32IMC, XC7A100T, 100 MHz) | This work, S5 (PicoRV32 RV32I, XC7A35T, 90.9 MHz, board) | ratio ours / SLotH |
+| | SLotH (pug RV32IMC, XC7A100T, 100 MHz) | This work, S5 (PicoRV32 RV32I, XC7A35T, 90.9 MHz, board) | ratio ours / SLotH |
 |---|---|---|---|
 | 128f keygen | 358,494 | 1,199,310 | 3.3x |
 | 128f sign | 9,127,150 | 35,576,802 | 3.9x |
@@ -23,7 +23,7 @@ SLotH is a memory-mapped SLH-DSA accelerator beside a small RISC-V core (Ibex, R
 **SLotH is about 3.3x–4.5x faster than our S5 in every row.** Their per-hash cost (87 cycles) is essentially the 64-cycle compression plus a little; ours is about 320 because the CPU still spends most of its time around each engine call (section 3). No claim of being faster than, or better than, SLotH is supportable.
 
 Caveats that make the comparison less one-sided (state them, do not use them to hide the gap):
-* Different CPUs. Ibex is a pipelined RV32IMC core (CPI near 1); PicoRV32 is a multi-cycle RV32I core (CPI 4.19 here) with no multiplier and no compressed instructions. Part of our overhead is the core, not the instruction set. Instruction counts (not cycles) are the fairer measure of the software work: S5 128f sign executes 6.76M instructions.
+* Different CPUs. SLotH's cycle counts come from its own small RV32IMC "pug" core (CPI not published in the paper; to be measured by running its simulation); PicoRV32 is a multi-cycle RV32I core (CPI 4.19 here) with no multiplier and no compressed instructions. Part of our overhead is the core, not the instruction set. Instruction counts (not cycles) are the fairer measure of the software work: S5 128f sign executes 6.76M instructions.
 * Different FPGA part and tool version (Vivado 2023.2 vs 2017.4).
 * Area (published): CPU + SHA2-256 unit about 3,023 + 2,463 = 5,486 LUTs on Artix-7 (their Table 3); full system with all algorithms 14,428 LUTs. Ours: 4,064 LUTs for the complete SoC (CPU, XSHA256 unit with engine, Zbb/Zknh coprocessor, UART) after place and route, 32 BRAM tiles for both. Different counting rules (Vivado post-route vs their synthesis table), so only "same order of magnitude, ours not larger" can be said.
 * They support 12 parameter sets; we support 2 (n = 16) in hardware.
