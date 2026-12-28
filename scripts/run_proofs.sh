@@ -15,7 +15,7 @@ PROOF="testbench/proof"
 
 mkdir -p build/proof
 
-RTL_SRCS="$RTL/sha256_constants.sv $RTL/sha256_round.sv $RTL/sha256_schedule.sv $RTL/sha256_core.sv rtl/pcpi/xsha256_pcpi.sv"
+RTL_SRCS="$RTL/sha256_constants.sv $RTL/sha256_round.sv $RTL/sha256_schedule.sv $RTL/sha256_core.sv rtl/pcpi/slh_engine.sv rtl/pcpi/xsha256_pcpi.sv"
 
 PASS=0
 FAIL=0
@@ -55,6 +55,7 @@ run_proof "round"      "tb_proof_round.sv"
 run_proof "getstate"   "tb_proof_getstate.sv"
 run_proof "compress"   "tb_proof_compress.sv"
 run_proof "s3"         "tb_proof_s3.sv"
+run_proof "slh"        "tb_proof_slh.sv"
 
 echo ""
 echo "============================================================"
