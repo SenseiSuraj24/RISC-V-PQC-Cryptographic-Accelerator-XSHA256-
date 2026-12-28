@@ -1,0 +1,6 @@
+level,description,yosys_luts,yosys_ffs,note
+L0,CPU + RAM + UART only (NO_XSHA NO_ZK),1356,770,"Yosys estimate of fpga_top, no MMCM, 32 RAMB36E1"
+L1,+ Zbb/Zknh coprocessor (NO_XSHA),1939,825,
+L2,+ XSHA256 unit incl. S3 instructions, no engine (NO_ZK NO_ENGINE),3654,2354,"Zbb/Zknh removed in this variant; add 583 LUT / 55 FF for the S1+S2 combination"
+L5,+ S4/S5 engine (NO_ZK),4097,2830,
+FULL,everything (as built for the board),4623,2873,"Vivado post-route for the same design: 4064 LUT / 2906 FF; Yosys over-estimates LUTs by about 14%"
