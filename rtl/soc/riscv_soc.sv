@@ -4,7 +4,13 @@ module riscv_soc #(
     parameter MEM_WORDS = 32768, // 128 KB RAM (0x00000000 - 0x0001ffff)
     parameter FIRMWARE_HEX = "",
     parameter UART_EN      = 0,    // 1: console writes go to a UART (FPGA); 0: $write (simulation, cycle-identical)
-    parameter UART_CLKS    = 434   // core clock cycles per UART bit
+    parameter UART_CLKS    = 434,  // core clock cycles per UART bit
+    // Accelerator selection, only to measure the area of each ladder level (all default to 1 = the full design).
+    //   XSHA_EN=0: no XSHA256 unit (custom-0/custom-1 traps)   ZK_EN=0: no Zbb/Zknh coprocessor
+    //   ENGINE_EN=0: XSHA256 unit without the S4/S5 engine (custom-1 not decoded)
+    parameter XSHA_EN      = 1,
+    parameter ZK_EN        = 1,
+    parameter ENGINE_EN    = 1
 ) (
     input  logic        clk,
     input  logic        resetn,
@@ -89,30 +95,40 @@ module riscv_soc #(
     // Their opcode spaces are disjoint; results are muxed on whichever one signals ready.
     wire        x_wr, x_wait, x_ready;  wire [31:0] x_rd;
     wire        z_wr, z_wait, z_ready;  wire [31:0] z_rd;
-    xsha256_pcpi u_xsha256 (
-        .clk        (clk),
-        .resetn     (resetn),
-        .pcpi_valid (pcpi_valid),
-        .pcpi_insn  (pcpi_insn),
-        .pcpi_rs1   (pcpi_rs1),
-        .pcpi_rs2   (pcpi_rs2),
-        .pcpi_wr    (x_wr),
-        .pcpi_rd    (x_rd),
-        .pcpi_wait  (x_wait),
-        .pcpi_ready (x_ready)
-    );
-    zbb_zknh_pcpi u_zbb_zknh (
-        .clk        (clk),
-        .resetn     (resetn),
-        .pcpi_valid (pcpi_valid),
-        .pcpi_insn  (pcpi_insn),
-        .pcpi_rs1   (pcpi_rs1),
-        .pcpi_rs2   (pcpi_rs2),
-        .pcpi_wr    (z_wr),
-        .pcpi_rd    (z_rd),
-        .pcpi_wait  (z_wait),
-        .pcpi_ready (z_ready)
-    );
+    generate
+        if (XSHA_EN) begin : g_xsha
+            xsha256_pcpi #(.ENGINE_EN(ENGINE_EN)) u_xsha256 (
+                .clk        (clk),
+                .resetn     (resetn),
+                .pcpi_valid (pcpi_valid),
+                .pcpi_insn  (pcpi_insn),
+                .pcpi_rs1   (pcpi_rs1),
+                .pcpi_rs2   (pcpi_rs2),
+                .pcpi_wr    (x_wr),
+                .pcpi_rd    (x_rd),
+                .pcpi_wait  (x_wait),
+                .pcpi_ready (x_ready)
+            );
+        end else begin : g_no_xsha
+            assign x_wr = 1'b0; assign x_rd = 32'h0; assign x_wait = 1'b0; assign x_ready = 1'b0;
+        end
+        if (ZK_EN) begin : g_zk
+            zbb_zknh_pcpi u_zbb_zknh (
+                .clk        (clk),
+                .resetn     (resetn),
+                .pcpi_valid (pcpi_valid),
+                .pcpi_insn  (pcpi_insn),
+                .pcpi_rs1   (pcpi_rs1),
+                .pcpi_rs2   (pcpi_rs2),
+                .pcpi_wr    (z_wr),
+                .pcpi_rd    (z_rd),
+                .pcpi_wait  (z_wait),
+                .pcpi_ready (z_ready)
+            );
+        end else begin : g_no_zk
+            assign z_wr = 1'b0; assign z_rd = 32'h0; assign z_wait = 1'b0; assign z_ready = 1'b0;
+        end
+    endgenerate
     assign pcpi_ready = x_ready | z_ready;
     assign pcpi_wait  = x_wait  | z_wait;
     assign pcpi_wr    = z_ready ? z_wr : x_wr;

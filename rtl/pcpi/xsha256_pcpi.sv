@@ -1,6 +1,8 @@
 `timescale 1ns / 1ps
 
-module xsha256_pcpi (
+module xsha256_pcpi #(
+    parameter ENGINE_EN = 1   // 0: S4/S5 engine not decoded (custom-1 ignored); used to measure per-level area
+) (
     input  logic        clk,
     input  logic        resetn,
 
@@ -22,7 +24,7 @@ module xsha256_pcpi (
     wire [2:0] funct3 = pcpi_insn[14:12];
     wire [6:0] funct7 = pcpi_insn[31:25];
 
-    wire is_custom1 = pcpi_valid && (pcpi_insn[6:0] == OPCODE_CUSTOM1);
+    wire is_custom1 = (ENGINE_EN != 0) && pcpi_valid && (pcpi_insn[6:0] == OPCODE_CUSTOM1);
     //   custom-1 funct3: 000 slh.adrs (funct7[1:0]=idx; rs1,rs2 = words)  001 slh.msg (funct7[1:0]=idx)
     //                    010 slh.go   (rs1 = first hash address, rs2 = steps, funct7[1] = 32-byte message)
     //                    011 slh.out  (rs1 = word index 0..3, rd = result word; funct7[0] = byte-swap)
