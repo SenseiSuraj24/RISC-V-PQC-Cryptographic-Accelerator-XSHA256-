@@ -77,7 +77,7 @@ Speed-ups of S3 (ratios of cycle counts, so they do not depend on the clock): **
 
 ## 5. Why the numbers can be trusted (layers of evidence)
 1. **Instruction correctness:** seven RTL proofs against an independent FIPS 180-4 model and NIST vectors; the S3 and S4/S5 proofs are mutation-tested.
-2. **Algorithm correctness:** the FIPS 205 library passes NIST ACVP on the host; on the board, verify, sign and keygen outputs equal the known-answer data byte for byte, on S0 to S3 (sign and keygen on the indexed design at 50 MHz) and on S5 (current design at 90.9 MHz). S4 was checked for verify in both sets and for sign and keygen in 128f.
+2. **Algorithm correctness:** the FIPS 205 library passes NIST ACVP on the host; on the board, verify, sign and keygen outputs equal the known-answer data byte for byte, on S0 to S3 (sign and keygen on the indexed design at 50 MHz) and on S4 and S5 (current design at 90.9 MHz).
 3. **Measurement validity:** the on-chip cycle counters in simulation and on silicon give identical counts for the two images compared (selftest and 128s verify), and S5 counts agree with simulation to within 32 cycles where one exists; wall-clock time measured on the PC agrees with cycles/clock within 5% for every operation longer than 5 s (50 MHz runs).
 4. **Own errors found and corrected in the open** (runtime bug, compiler dependence, a hole in our own proof), with the corrections documented.
 
