@@ -1,6 +1,6 @@
 # Phase 3 report: SLH-DSA block assembler (S4) and WOTS+ chain engine (S5)
 
-**Status: simulation and Yosys only. Not yet built in Vivado and not yet run on the board.**
+**Status (28 December 2026): built in Vivado 2017.4 and run on the Basys 3 at 90.9 MHz.** All four Phase 3 images pass, with `valid=1` and `fallbacks=0` on every line. The build used commit `6d6634d`. Section 4 has the board results and section 5 the Vivado timing and area. The proofs and the mutation test in section 3 are simulation results.
 
 ## 1. Why
 After S3 the hash itself was only about 15–25% of the time: the profile (`experiments/fips205/profile_s3_128s_clang.txt`) put 46% in `memcpy`, 24% in the compression dispatcher and 10% in `memset`. The library assembles every F/PRF/H input byte by byte (22-byte compressed address, message, 0x80, zeros, length) and each WOTS+ chain step repeats this. A faster hash instruction cannot fix that; the block assembly has to move into hardware.
@@ -27,23 +27,57 @@ After S3 the hash itself was only about 15–25% of the time: the profile (`expe
 | End-to-end: real FIPS 205 signature verified through the engine (`valid=1`, 0 fallbacks) | 128s and 128f, S4 and S5 |
 | End-to-end: **signature generation on S5 equals the known-answer signature byte for byte**, key generation equals the KAT key | 128f (`valid=1`) |
 
-## 4. Results (RTL simulation, Clang -O2, cycle counts; times at 83.3 MHz are cycles / clock, not measured)
+## 4. Results
+### 4.1 Cycle counts
+S4 and S5 were measured on the board at 90.9 MHz (`experiments/fpga/p3_*.csv`). S0–S3 are the earlier board measurements in `experiments/fpga/`, from builds without the hooks.
+
 | | S0 SW | S1 Zbb/Zknh | S2 | S3 | S4 | **S5** |
 |---|---|---|---|---|---|---|
 | 128s verify | 41,379,953 | 20,434,040 | 9,686,739 | 6,808,734 | 1,464,411 | **1,200,703** |
-| 128f verify | 117,202,558 | 57,221,507 | 26,440,374 | 18,198,992 | n/a | **3,112,741** |
-| 128f sign | 1,944,568,080 | 943,515,067 | 441,426,257 | 292,135,157 | n/a | **35,576,834** |
-| 128f keygen | 82,406,609 | 39,481,113 | 17,715,189 | 11,550,672 | n/a | **1,199,310** |
+| 128s sign | 40,505,051,244 | 19,660,635,241 | 8,978,970,167 | 6,097,128,107 | n/a | **701,126,100** |
+| 128s keygen | 5,273,018,489 | 2,525,786,745 | 1,117,840,557 | 738,166,008 | n/a | **75,364,974** |
+| 128f verify | 117,202,558 | 57,221,507 | 26,440,374 | 18,198,992 | 3,919,322 | **3,112,742** |
+| 128f sign | 1,944,568,080 | 943,515,067 | 441,426,257 | 292,135,157 | 48,733,458 | **35,576,802** |
+| 128f keygen | 82,406,609 | 39,481,113 | 17,715,189 | 11,550,672 | 1,801,870 | **1,199,310** |
 
-(S0–S3 columns are the board measurements from `experiments/fpga/`; S4/S5 are simulation.)
-* S5 vs S3: 128s verify 5.7x, 128f verify 5.8x, 128f sign 8.2x, 128f keygen 9.6x.
-* S5 vs software (S0): 128s verify 34x, 128f verify 38x, 128f sign 55x, 128f keygen 69x. S5 vs the standard Zbb/Zknh instructions (S1): 17x / 18x / 27x / 33x.
-* 128f signing at 83.3 MHz would be about 0.43 s (S5), against 5.84 s at 50 MHz on S3 measured on the board.
-* **128s sign and keygen on S5 were not simulated** (about 0.7 G cycles, hours in RTL simulation); they are for the board. A hash-count extrapolation gives roughly 8–9 s for a signature at 83 MHz. That is an estimate, not a result.
+* The same operation differs by a few tens of cycles between images. The verify rows use the `p3_verify_*` images.
+* The board agrees with the earlier RTL simulation to within 32 cycles wherever S5 was simulated (128s verify, all of 128f).
+* S5 vs S3: verify 5.7x (128s) and 5.8x (128f), sign 8.7x and 8.2x, keygen 9.8x and 9.6x.
+* S5 vs software (S0): verify 34x and 38x, sign 58x and 55x, keygen 70x and 69x.
+* S5 vs the standard Zbb/Zknh instructions (S1): verify 17x and 18x, sign 28x and 27x, keygen 34x and 33x.
+
+### 4.2 Time on S5 at 90.9 MHz
+| | verify | sign | keygen |
+|---|---|---|---|
+| 128s | 0.013 s | **7.71 s** | 0.83 s |
+| 128f | 0.034 s | **0.39 s** | 0.013 s |
+
+* Times are on-chip cycle counts divided by the clock. The PC's own line timing is only good to about 0.5 s, so it checks only the longest run: 128s sign plus keygen took 8.61 s on the PC against 8.54 s from the counter.
+* S3 signing was measured at 50 MHz (128s 121.9 s, 128f 5.84 s). Part of the drop in time comes from the faster clock, so use the cycle ratios above to compare the instructions.
+* 128s sign and keygen on S5 had not been simulated; the board run is their first result.
+
+### 4.3 Where the remaining time goes
 * Per hash, S5 spends about 334 cycles in signing (35.6M / 106.5k) against 87 for the engine itself: the rest is CPU work outside the hash (WOTS+ checksum, tree traversal, address updates, WOTS public-key compression T_l which is multi-block and not accelerated). The next bottleneck is that software, not the hash.
 
-## 5. Area (Yosys estimate, not Vivado)
-XSHA256 unit: S3 3,050 LUT / 1,371 FF, with engine 2,983 LUT / 2,045 FF (the sliding-window schedule removed more LUTs than the engine added; the engine adds about 670 FFs for the address/message registers). Vivado numbers are still needed.
+## 5. Timing and area (Vivado 2017.4, post-route)
+Reports: `experiments/synthesis/basys3_phase3/`. The build script tries the fastest clock first and stops at the first that passes, so 83.3 MHz was not built.
+
+| Clock | WNS (setup) | WHS (hold) | Result |
+|---|---|---|---|
+| 100 MHz | −0.788 ns | +0.044 ns | not met |
+| **90.9 MHz** | **+0.315 ns** | +0.022 ns | **met**, used on the board |
+
+The slowest paths run from the round counter to the hash state inside `sha256_core`. The engine's block-word multiplexer is not on them.
+
+| Whole SoC | Without engine, 83.3 MHz | With engine, 90.9 MHz |
+|---|---|---|
+| LUTs | 3,364 | 4,064 (19.5%) |
+| Flip-flops | 2,272 | 2,906 (7.0%) |
+| BRAM tiles | 32 | 32 (64%) |
+| DSPs | 0 | 0 |
+| Power, Vivado estimate | 0.194 W | 0.195 W |
+
+The engine design costs about 700 more LUTs and 630 more flip-flops. The earlier Yosys estimate (XSHA256 unit from 3,050 to 2,983 LUTs) compared against S3 with the old indexed schedule, so it hid the cost of the engine.
 
 ## 6. Position against published work (web search, snippets only; not yet read in full)
 * **SLotH** (Saarinen, IACR ePrint 2024/367): hardware SHA-256/SHA-512/Keccak cores with drivers on a small RISC-V control core, handles SLH-DSA padding formats and iterative hashing, all 12 parameter sets, ASIC-style area (kGE). **This is the closest prior work and overlaps the idea of in-hardware padding and iterated hashing.** Our differences to state honestly: (a) a tightly coupled ISA extension on a core that fits a Basys 3, not a memory-mapped peripheral, (b) an incremental ladder S0..S5 measured on the same core and library, including the standard Zbb/Zknh instructions as baseline, (c) real-board wall-clock measurements, (d) only n = 16 so far. SLotH covers more parameter sets; no claim of beating it should be made without running its code or reading its numbers.
@@ -54,7 +88,10 @@ XSHA256 unit: S3 3,050 LUT / 1,371 FF, with engine 2,983 LUT / 2,045 FF (the sli
 * Next step for the literature work: read SLotH, SPHINCSLET, RVSLH in full and build a comparison table (platform, parameter sets, signing time, area).
 
 ## 7. Limits and open items
-* **Vivado timing of the new engine is unknown**: the engine adds a block-word multiplexer and a 32-bit address adder; it may or may not keep 83.3 MHz. Needs your Vivado run.
+* **100 MHz is not met** (short by 0.788 ns). The limit is the SHA-256 round path, not the engine.
+* **Tampered-signature rejection was not tested on S4 or S5**: the Phase 3 images do not report it.
+* **Power is an estimate**, not a measurement.
+* 128s sign and keygen were not run on S4.
 * Only n = 16. Multi-block T_l (WOTS public-key compression, 560 bytes) and H_msg/PRF_msg are still in software.
 * Not side-channel hardened (secret-dependent chain lengths in signing; constant-time was never a goal here).
 * Software cross-check remains the library's own verify + the KAT; no separate golden check of the hook's ADRS shift logic beyond end-to-end KAT equality (which would fail on any error).

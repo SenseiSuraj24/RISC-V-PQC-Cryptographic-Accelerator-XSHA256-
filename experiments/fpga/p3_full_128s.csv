@@ -1,0 +1,4 @@
+param_set,backend,op,cycles,instructions,compress_calls,hw_blocks,replays,fallbacks,valid,core_mhz,seconds_at_clock,seconds_host_interval
+SLH-DSA-SHA2-128s,S5_slh_chain,verify,1200682,254968,2229,2229,0,0,1,90.9091,0.0132,0.008
+SLH-DSA-SHA2-128s,S5_slh_chain,sign,701126100,131098055,2218199,2218199,0,0,1,90.9091,7.7124,8.098
+SLH-DSA-SHA2-128s,S5_slh_chain,keygen,75364974,12864201,292352,292352,0,0,1,90.9091,0.829,0.515
