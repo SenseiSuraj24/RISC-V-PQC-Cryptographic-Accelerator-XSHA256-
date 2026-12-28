@@ -10,3 +10,7 @@
 | `full_128f_all.mem` | `c4a8bee0d39b8a43…` | 64756 | 128f verify + sign + keygen on S0,S1,S2,S3 (about 6G cycles, 1-2 min) |
 | `full_128s_s3.mem` | `1247f370bc437977…` | 55556 | 128s verify + SIGN + KEYGEN on S3 (about 8G cycles, 2-3 min) |
 | `full_128s_all.mem` | `aca77f66918ad3a7…` | 55500 | 128s verify + sign + keygen on S0,S1,S2,S3 (about 80G cycles, roughly 20 min) |
+| `p3_verify_128s.mem` | `56561ab1888adf90…` | 50796 | 128s verify on S3, S4, S5 + all other levels excluded (about 10M cycles) (needs the S4/S5 bitstream) |
+| `p3_verify_128f.mem` | `db6a2c79f9f16d30…` | 60028 | 128f verify on S3, S4, S5 (needs the S4/S5 bitstream) |
+| `p3_full_128f.mem` | `5501ef3317ad122d…` | 68076 | 128f verify + sign + keygen on S4 and S5, checked against the KAT (about 0.2G cycles) (needs the S4/S5 bitstream) |
+| `p3_full_128s.mem` | `eae6ea081c760085…` | 58796 | 128s verify + sign + keygen on S5, checked against the KAT (about 0.8G cycles, 10 s at 83 MHz) (needs the S4/S5 bitstream) |
