@@ -1,0 +1,7 @@
+param_set,backend,op,cycles,instructions,compress_calls,hw_blocks,replays,fallbacks,valid,core_mhz,seconds_at_clock,seconds_host_interval
+SLH-DSA-SHA2-128f,S4_slh_block,verify,3919296,842694,6383,6383,0,0,1,90.9091,0.0431,0.043
+SLH-DSA-SHA2-128f,S4_slh_block,sign,48733458,9985957,106529,106529,0,0,1,90.9091,0.5361,0.59
+SLH-DSA-SHA2-128f,S4_slh_block,keygen,1801870,354315,4568,4568,0,0,1,90.9091,0.0198,0.021
+SLH-DSA-SHA2-128f,S5_slh_chain,verify,3112746,645788,6383,6383,0,0,1,90.9091,0.0342,0.395
+SLH-DSA-SHA2-128f,S5_slh_chain,sign,35576802,6759829,106529,106529,0,0,1,90.9091,0.3913,0.507
+SLH-DSA-SHA2-128f,S5_slh_chain,keygen,1199310,206475,4568,4568,0,0,1,90.9091,0.0132,0.006

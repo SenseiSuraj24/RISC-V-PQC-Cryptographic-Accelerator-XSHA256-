@@ -34,8 +34,8 @@ S4 and S5 were measured on the board at 90.9 MHz (`experiments/fpga/p3_*.csv`). 
 | | S0 SW | S1 Zbb/Zknh | S2 | S3 | S4 | **S5** |
 |---|---|---|---|---|---|---|
 | 128s verify | 41,379,953 | 20,434,040 | 9,686,739 | 6,808,734 | 1,464,411 | **1,200,703** |
-| 128s sign | 40,505,051,244 | 19,660,635,241 | 8,978,970,167 | 6,097,128,107 | n/a | **701,126,100** |
-| 128s keygen | 5,273,018,489 | 2,525,786,745 | 1,117,840,557 | 738,166,008 | n/a | **75,364,974** |
+| 128s sign | 40,505,051,244 | 19,660,635,241 | 8,978,970,167 | 6,097,128,107 | 971,015,722 | **701,126,100** |
+| 128s keygen | 5,273,018,489 | 2,525,786,745 | 1,117,840,557 | 738,166,008 | 113,928,814 | **75,364,974** |
 | 128f verify | 117,202,558 | 57,221,507 | 26,440,374 | 18,198,992 | 3,919,322 | **3,112,742** |
 | 128f sign | 1,944,568,080 | 943,515,067 | 441,426,257 | 292,135,157 | 48,733,458 | **35,576,802** |
 | 128f keygen | 82,406,609 | 39,481,113 | 17,715,189 | 11,550,672 | 1,801,870 | **1,199,310** |
@@ -91,7 +91,6 @@ The engine design costs about 700 more LUTs and 630 more flip-flops. The earlier
 * **100 MHz is not met** (short by 0.788 ns). The limit is the SHA-256 round path, not the engine.
 * **Tampered-signature rejection was not tested on S4 or S5**: the Phase 3 images do not report it.
 * **Power is an estimate**, not a measurement.
-* 128s sign and keygen were not run on S4.
 * Only n = 16. Multi-block T_l (WOTS public-key compression, 560 bytes) and H_msg/PRF_msg are still in software.
 * Not side-channel hardened (secret-dependent chain lengths in signing; constant-time was never a goal here).
 * Software cross-check remains the library's own verify + the KAT; no separate golden check of the hook's ADRS shift logic beyond end-to-end KAT equality (which would fail on any error).

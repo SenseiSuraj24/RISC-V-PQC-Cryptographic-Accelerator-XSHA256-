@@ -1,0 +1,37 @@
+Copyright 1986-2017 Xilinx, Inc. All Rights Reserved.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2017.4 (win64) Build 2086221 Fri Dec 15 20:55:39 MST 2017
+| Date         : Mon Dec 28 19:49:39 2026
+| Host         : <host> running 64-bit major release  (build 9200)
+| Command      : report_utilization -hierarchical -file <repo>/fpga/basys3/out/L0/83.3MHz/utilization_hier.rpt
+| Design       : fpga_top
+| Device       : 7a35tcpg236-1
+| Design State : Routed
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++-------------------+------------------+------------+------------+---------+------+-----+--------+--------+--------------+
+|      Instance     |      Module      | Total LUTs | Logic LUTs | LUTRAMs | SRLs | FFs | RAMB36 | RAMB18 | DSP48 Blocks |
++-------------------+------------------+------------+------------+---------+------+-----+--------+--------+--------------+
+| fpga_top          |            (top) |       1276 |       1228 |      48 |    0 | 846 |     32 |      0 |            0 |
+|   (fpga_top)      |            (top) |          9 |          9 |       0 |    0 |  12 |      0 |      0 |            0 |
+|   u_soc           |        riscv_soc |       1267 |       1219 |      48 |    0 | 834 |     32 |      0 |            0 |
+|     (u_soc)       |        riscv_soc |         17 |         17 |       0 |    0 | 100 |      0 |      0 |            0 |
+|     g_uart.u_uart |          uart_tx |         27 |         27 |       0 |    0 |  24 |      0 |      0 |            0 |
+|     u_cpu         | picorv32_wrapper |       1201 |       1153 |      48 |    0 | 646 |      0 |      0 |            0 |
+|       (u_cpu)     | picorv32_wrapper |         11 |         11 |       0 |    0 |   0 |      0 |      0 |            0 |
+|       u_picorv32  |         picorv32 |       1190 |       1142 |      48 |    0 | 646 |      0 |      0 |            0 |
+|     u_cycles      |    cycle_counter |          1 |          1 |       0 |    0 |  64 |      0 |      0 |            0 |
+|     u_ram         |          soc_ram |         21 |         21 |       0 |    0 |   0 |     32 |      0 |            0 |
++-------------------+------------------+------------+------------+---------+------+-----+--------+--------+--------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+
