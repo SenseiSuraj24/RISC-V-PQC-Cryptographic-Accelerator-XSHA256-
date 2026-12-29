@@ -93,10 +93,6 @@ The accelerator moves the compute-intensive SHA-256 message schedule expansion a
 │   ├── fpga/                    # Basys 3 board logs and CSVs
 │   ├── instruction_counts/      # Instruction retirement counts
 │   └── synthesis/               # Yosys estimates and Vivado reports (basys3_phase3/ is the current design)
-├── paper/
-│   ├── figures/                 # Publication-quality generated plots (PNG)
-│   ├── tables/                  # Generated LaTeX tables
-│   └── manuscript/              # Conference paper draft (LaTeX and Markdown)
 ├── scripts/
 │   ├── build_rv32.sh            # Firmware compilation script
 │   ├── generate_plots_and_tables.py # Automated plotting and table generation

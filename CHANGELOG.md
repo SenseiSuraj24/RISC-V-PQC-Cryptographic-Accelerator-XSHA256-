@@ -31,8 +31,7 @@ All notable changes and architectural decisions for the RISC-V PQC XSHA256 proje
 ### Added
 - Complete integration of SLH-DSA-SHA2-128s WOTS+ chaining, keygen, signing, verification, and negative verification tests.
 - End-to-end PQC speedup measurements: 19.33x (KeyGen), 18.67x (Sign), 18.62x (Verify).
-- Full scientific manuscript draft (`paper/manuscript/paper.tex` and `paper/manuscript/paper.md`).
-- Automated data generation, CSV/JSON outputs, and publication plots in `paper/figures/`.
+- Automated data generation and CSV/JSON outputs.
 - Full project documentation in `README.md`.
 
 ## [v0.5-fpga] - 2026-11-05
