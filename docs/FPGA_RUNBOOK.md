@@ -120,4 +120,6 @@ FPGA_TAG=L5 FPGA_DEFS="NO_ZK"            vivado -mode batch -source fpga/basys3/
 Send back `fpga/basys3/out/L*/*/utilization.rpt` (and `timing_summary.rpt` if you want the clock per level). The Yosys estimates to compare against are in `experiments/synthesis/ladder_area_yosys.csv`.
 
 ### 6.4 Re-measure SLotH on your machine (1 hour; replaces published numbers)
+> **Done (28 December 2026).** Signing is within 0.4% of the published cycles for 128s and 128f. Results, logs and method: `experiments/sloth_rerun/README.md`.
+
 This could not be run in the authoring environment. In a separate folder: `git clone https://github.com/slh-dsa/sloth`, install Verilator and a RISC-V GCC (`riscv64-unknown-elf-` or `riscv64-linux-gnu-` via `make XCHAIN=...`), read its README for the SHA2-128 test selection, run `make veri`, and send the cycle lines for SLH-DSA-SHA2-128s/128f keygen, sign, verify. That gives an apples-to-apples row for `docs/RELATED_WORK.md` and also their CPI.

@@ -29,7 +29,8 @@ SLotH is a memory-mapped SLH-DSA accelerator beside a small RV32IMC control core
 **SLotH is about 3.3x–4.5x faster than our S5 in every row.** Their per-hash cost (87 cycles) is essentially the 64-cycle compression plus a little; ours is about 320 because the CPU still spends most of its time around each engine call (section 3). No claim of being faster than, or better than, SLotH is supportable.
 
 Caveats that make the comparison less one-sided (state them, do not use them to hide the gap):
-* Different CPUs. SLotH's cycle counts come from its own small RV32IMC "pug" core (CPI not published in the paper; to be measured by running its simulation); PicoRV32 is a multi-cycle RV32I core (CPI 4.19 here) with no multiplier and no compressed instructions. Part of our overhead is the core, not the instruction set. Instruction counts (not cycles) are the fairer measure of the software work: S5 128f sign executes 6.76M instructions.
+* Different CPUs. SLotH's cycle counts come from its own small RV32IMC "pug" core (re-run here, see below); PicoRV32 is a multi-cycle RV32I core (CPI 4.19 here) with no multiplier and no compressed instructions. Part of our overhead is the core, not the instruction set. Instruction counts (not cycles) are the fairer measure of the software work: S5 128f sign executes 6.76M instructions; SLotH executes 2.80M, of which 2.06M only poll the hash unit, so 0.73M do other work. The gap is mainly software work around each hash call, not the core's CPI.
+* **Re-run (28 December 2026):** SLotH's own simulation gives signing within 0.4% of the published cycles, key generation within 1.6% and verification within 2.8%, with its known-answer tests passing. Data: `experiments/sloth_rerun/`.
 * Different FPGA part and tool version (Vivado 2023.2 vs 2017.4).
 * Area (published): CPU + SHA2-256 unit about 3,023 + 2,463 = 5,486 LUTs on Artix-7 (their Table 3); full system with all algorithms 14,428 LUTs. Ours: 4,064 LUTs for the complete SoC (CPU, XSHA256 unit with engine, Zbb/Zknh coprocessor, UART) after place and route, 32 BRAM tiles for both. Different counting rules (Vivado post-route vs their synthesis table), so only "same order of magnitude, ours not larger" can be said.
 * They support 12 parameter sets; we support 2 (n = 16) in hardware.
@@ -50,7 +51,7 @@ Caveats that make the comparison less one-sided (state them, do not use them to 
 ## 5. What would make the work stronger
 * Close the gap to SLotH's per-hash cost (Phase 4, `docs/PHASE4_PLAN.md`): if S5 reaches within about 1.5x of SLotH on a weaker core, "tight ISA integration achieves comparable results at lower area" becomes a defensible, interesting claim; as is, it is not.
 * Report instruction counts as well as cycles, to separate the effect of the core from the effect of the extension.
-* Run SLotH itself in Verilator on the same firmware KAT to avoid relying on published numbers.
+* Done: SLotH was run in Verilator (`experiments/sloth_rerun/`).
 
 ## Additional works read (abstract level, checked against the source page)
 
