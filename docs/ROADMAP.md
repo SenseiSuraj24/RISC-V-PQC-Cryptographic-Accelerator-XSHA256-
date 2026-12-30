@@ -19,7 +19,7 @@
 | how to measure and what to claim | Part 6 |
 | how to write the paper | Part 7 |
 | risks, decision gates and the next two weeks | Parts 8–9 |
-| the reference list (PDFs are in `paper/references/`) | Part 10 |
+| the reference list | Part 10 |
 
 ---
 
@@ -133,7 +133,7 @@ A SHA-256 block costs 64 clock cycles in a one-round-per-cycle datapath. In this
 | ISA | `docs/XSHA256_ISA.md`, `software/sha256_rv32/xsha256_isa.h` | `init`, `load`, `round`, `getstate`, `compress` |
 | Verification | `testbench/proof/*`, `testbench/pcpi`, `testbench/sha256`, `testbench/soc` | Per-instruction proofs vs a FIPS 180-4 golden model, PCPI handshake, standalone core, full SoC |
 | Software | `software/sha256_rv32`, `software/zknh`, `software/slh_dsa` | RV32I C baseline, "Zknh" version, WOTS+ micro-benchmark |
-| Results | `experiments/*`, `paper/*` | CSV/JSON, plots, LaTeX tables, manuscript draft; course report (PDF) |
+| Results | `experiments/*` | CSV/JSON result data |
 | FPGA | `fpga/artix7/*` | Arty A7 XDC and a Vivado batch script (never run to completion) |
 
 ## 2.2 What I re-ran for this document (verified, 2026-12-22)
@@ -459,7 +459,7 @@ Decide after Phase 3 results. For a compact ISE-and-benchmarking paper, plausibl
 | FIPS 205 port takes longer than planned | medium | start from the reference code; validate early with KATs |
 | Full signing too long to simulate | high | use Verilator and the board; sample sub-operations |
 | Reviewer says "just a SHA accelerator" | medium | lead with the SLH-DSA-aware instructions and the specificity study |
-| Some references behind bot-checks or paywalls | known | `paper/references/INDEX.md` lists manual-download links |
+| Some references behind bot-checks or paywalls | known | download them by hand from the publisher |
 
 ---
 
@@ -483,7 +483,7 @@ Decide after Phase 3 results. For a compact ISE-and-benchmarking paper, plausibl
 
 # Part 10 — References
 
-22 PDFs are in `paper/references/` (kept out of git for licence reasons); `paper/references/INDEX.md` lists each file and gives the links for the papers that could not be fetched automatically. Venue labels come from search results and should be verified in IEEE Xplore/Scopus before citing.
+The PDFs are not in this repository, for licence reasons. Venue labels come from search results and should be verified in IEEE Xplore/Scopus before citing.
 
 **Standards and specifications**
 1. NIST, *FIPS 205: Stateless Hash-Based Digital Signature Standard*, 2024.
