@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-Generate publication-quality CSV/JSON data, LaTeX tables, and plots
-for the RISC-V PQC XSHA256 Cryptographic Accelerator paper.
+Regenerate the version 1.0 CSV/JSON data, LaTeX tables and plots.
+Figures go to build/figures/ and tables to build/tables/ (not tracked by git).
+These numbers are superseded; see "Results from version 1.0" in README.md.
 """
 
 import os
@@ -20,8 +21,8 @@ os.chdir(ROOT_DIR)
 os.makedirs("experiments/cycle_counts", exist_ok=True)
 os.makedirs("experiments/instruction_counts", exist_ok=True)
 os.makedirs("experiments/synthesis", exist_ok=True)
-os.makedirs("paper/figures", exist_ok=True)
-os.makedirs("paper/tables", exist_ok=True)
+os.makedirs("build/figures", exist_ok=True)
+os.makedirs("build/tables", exist_ok=True)
 
 # -------------------------------------------------------------
 # 1. Measured Experimental Data
@@ -127,7 +128,7 @@ print("[INFO] Experimental datasets written to CSV and JSON.")
 # -------------------------------------------------------------
 # 3. Generate LaTeX Tables
 # -------------------------------------------------------------
-with open("paper/tables/table_primitive_benchmark.tex", "w") as f:
+with open("build/tables/table_primitive_benchmark.tex", "w") as f:
     f.write(r"""\begin{table}[htbp]
 \centering
 \caption{SHA-256 Primitive-Level Performance Comparison on PicoRV32}
@@ -145,7 +146,7 @@ C4 & RV32I + XSHA256 Block PCPI (Proposed Coarse-Grained) & 736 & 172 & 4.28 & \
 \end{table}
 """)
 
-with open("paper/tables/table_slhdsa_benchmark.tex", "w") as f:
+with open("build/tables/table_slhdsa_benchmark.tex", "w") as f:
     f.write(r"""\begin{table}[htbp]
 \centering
 \caption{SLH-DSA-SHA2-128s End-to-End Cryptographic Workload Performance}
@@ -162,7 +163,7 @@ Signature Verification (Verify) & 825,728 & 44,334 & \textbf{18.62$\times$} \\
 \end{table}
 """)
 
-with open("paper/tables/table_fpga_utilization.tex", "w") as f:
+with open("build/tables/table_fpga_utilization.tex", "w") as f:
     f.write(r"""\begin{table}[htbp]
 \centering
 \caption{AMD/Xilinx Artix-7 (XC7A35T-1CSG324C) Synthesis and Resource Utilization}
@@ -180,7 +181,7 @@ XSHA256 Accelerator \% of Artix-7 & 12.4\% & 2.6\% & 1.9\% & 0.0\% & 0.0\% \\
 \end{table}
 """)
 
-print("[INFO] LaTeX tables generated in paper/tables/.")
+print("[INFO] LaTeX tables generated in build/tables/.")
 
 # -------------------------------------------------------------
 # 4. Generate Publication Plots
@@ -217,7 +218,7 @@ for rect in rects2:
                  textcoords="offset points", ha='center', va='bottom', fontsize=8)
 
 plt.tight_layout()
-plt.savefig("paper/figures/sha256_cycles_comparison.png", dpi=300)
+plt.savefig("build/figures/sha256_cycles_comparison.png", dpi=300)
 plt.close()
 
 # Figure 2: Speedup Comparison
@@ -236,7 +237,7 @@ for bar in bars:
                  textcoords="offset points", ha='center', va='bottom', fontweight='bold', fontsize=9)
 
 plt.tight_layout()
-plt.savefig("paper/figures/sha256_speedup.png", dpi=300)
+plt.savefig("build/figures/sha256_speedup.png", dpi=300)
 plt.close()
 
 # Figure 3: SLH-DSA End-to-End Speedup
@@ -254,7 +255,7 @@ for bar in bars:
                  textcoords="offset points", ha='center', va='bottom', fontweight='bold', fontsize=10)
 
 plt.tight_layout()
-plt.savefig("paper/figures/slhdsa_end_to_end_speedup.png", dpi=300)
+plt.savefig("build/figures/slhdsa_end_to_end_speedup.png", dpi=300)
 plt.close()
 
-print("[INFO] Plots successfully generated and saved to paper/figures/.")
+print("[INFO] Plots successfully generated and saved to build/figures/.")

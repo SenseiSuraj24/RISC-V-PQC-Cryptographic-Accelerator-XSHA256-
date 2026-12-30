@@ -473,8 +473,8 @@ def build_pdf():
     story.append(Spacer(1, 10))
 
     # Embed Visual Plots side by side or sequentially
-    fig1_path = os.path.join(ROOT_DIR, "paper/figures/sha256_speedup.png")
-    fig2_path = os.path.join(ROOT_DIR, "paper/figures/slhdsa_end_to_end_speedup.png")
+    fig1_path = os.path.join(ROOT_DIR, "build/figures/sha256_speedup.png")
+    fig2_path = os.path.join(ROOT_DIR, "build/figures/slhdsa_end_to_end_speedup.png")
     
     if os.path.exists(fig1_path) and os.path.exists(fig2_path):
         img1 = Image(fig1_path, width=3.6*inch, height=2.4*inch)

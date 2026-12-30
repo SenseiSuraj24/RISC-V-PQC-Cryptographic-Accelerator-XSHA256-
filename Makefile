@@ -21,7 +21,7 @@ help:
 	@echo "  make tb_pcpi  : Run standalone PCPI interface testbench"
 	@echo "  make proof    : Run per-instruction FIPS 180-4 proof suite"
 	@echo "  make synth    : Run Artix-7 FPGA synthesis using Yosys"
-	@echo "  make plots    : Generate CSVs, LaTeX tables, and plots"
+	@echo "  make plots    : Regenerate version 1.0 tables and plots in build/"
 	@echo "  make pdf      : Generate complete presentation & defense PDF"
 	@echo "  make clean    : Remove build artifacts"
 
