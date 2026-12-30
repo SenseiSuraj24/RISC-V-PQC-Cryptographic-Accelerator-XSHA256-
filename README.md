@@ -17,7 +17,7 @@ SLH-DSA spends most of its time in SHA-256: one SLH-DSA-SHA2-128s signature need
 
 The complete system uses 4,064 LUTs (19.5% of the device), 32 block RAM tiles and no DSPs.
 
-This is a research prototype. It is not hardened against side-channel attacks and must not be used to protect real keys. Known limits are listed in `docs/EXAMINER_BRIEF.md`, section 6.
+This is a research prototype. It is not hardened against side-channel attacks and must not be used to protect real keys. See [Limitations](#limitations).
 
 ## Architecture
 
@@ -209,6 +209,33 @@ Reports: [basys3_phase3](experiments/synthesis/basys3_phase3/) (current design) 
 The repository calls the instruction testbenches "proofs" (`make proof`). They are simulation tests, not formal proofs. An audit of each claim, stating what is measured and what is estimated, is in [section 5 of the FPGA runbook](docs/FPGA_RUNBOOK.md).
 
 CI runs on every push: the RTL tests, the ACVP tests, firmware builds with Clang and GCC, and a simulated 128s verification.
+
+## Comparison with published work
+
+The closest published design is **SLotH** (Saarinen, CRYPTO 2024, [ePrint 2024/367](https://eprint.iacr.org/2024/367)), an SLH-DSA accelerator attached to a small RISC-V core as a memory-mapped device. **SLotH needs fewer clock cycles than S5 for every operation:**
+
+| Operation | SLotH, published cycles | S5 cycles | S5 / SLotH |
+|:---|---:|---:|---:|
+| 128s sign | 190,085,952 | 701,126,100 | 3.7× |
+| 128s verify | 268,445 | 1,200,682 | 4.5× |
+| 128s key generation | 22,709,640 | 75,364,974 | 3.3× |
+| 128f sign | 9,127,150 | 35,576,802 | 3.9× |
+| 128f verify | 691,186 | 3,112,746 | 4.5× |
+| 128f key generation | 358,494 | 1,199,310 | 3.3× |
+
+We ran SLotH's public source in simulation, and its signing cycles came within 0.4% of the published values. Not counting the loop that waits for its hash unit, SLotH executes 8.5 to 9.2 times fewer instructions than S5 per signature. The gap is therefore mainly software work around each hash call. Data: [experiments/sloth_rerun/](experiments/sloth_rerun/).
+
+Building SLH-DSA hash blocks and running hash chains in hardware is not new; SLotH already does both. Wang et al. (SAC 2019) also added hash hardware step by step to a RISC-V core, for the related scheme XMSS. This project does so for SLH-DSA, uses custom instructions instead of a bus-attached device, and includes the standard Zbb/Zknh instructions as a baseline. More designs are discussed in [docs/RELATED_WORK.md](docs/RELATED_WORK.md).
+
+## Limitations
+
+- **Security:** there is no side-channel protection, and constant-time execution was not a goal.
+- **Parameter sets:** only SLH-DSA-SHA2-128s and 128f were run. The S4 and S5 engine supports only these two.
+- **Inputs:** the results use one key and one message length.
+- **Tampered signatures:** rejection was not tested on S4 or S5, nor for S0 on the board.
+- **S1 baseline:** the Zbb/Zknh instructions go through PicoRV32's coprocessor interface, which makes them slower than they would be inside the core. The speed-ups over S1 would be smaller on such a core.
+- **Power:** only Vivado's estimate exists.
+- **Clock:** 90.9 MHz is the highest setting tried that met timing, not a measured maximum.
 
 ### Earlier results (kept for reference)
 
