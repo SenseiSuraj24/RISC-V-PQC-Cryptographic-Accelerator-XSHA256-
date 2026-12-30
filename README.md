@@ -148,34 +148,6 @@ Building SLH-DSA hash blocks and running hash chains in hardware is not new; SLo
 - **Power:** only Vivado's estimate exists.
 - **Clock:** 90.9 MHz is the highest setting tried that met timing, not a measured maximum.
 
-### Earlier results (kept for reference)
-
-The three tables below come from the first version of the project and should not be quoted as SLH-DSA or FPGA results: the speed-ups depend on the compiler (29×–47× for the same hardware), "C2" is C code that emulates Zknh, the "SLH-DSA" workload is a reduced WOTS+ benchmark, and the area figures are Yosys estimates. See `docs/ROADMAP.md`, part 2.
-
-### Primitive-Level SHA-256 Benchmark (Single 512-bit Block)
-| Configuration | Architecture Description | CPU Cycles | Instructions | CPI | Speedup vs C1 |
-|:---|:---|:---:|:---:|:---:|:---:|
-| **C1** | RV32I Software Baseline | 21,331 | 5,336 | 4.00 | 1.00x |
-| **C2** | RV32I + Zknh Scalar Reference | 21,335 | 5,337 | 4.00 | 0.99x |
-| **C3** | RV32I + XSHA256 Round PCPI (Fine-Grained) | 1,672 | 359 | 4.66 | 12.75x |
-| **C4** | RV32I + XSHA256 Block PCPI (Coarse-Grained) | 736 | 172 | 4.28 | **28.98x** |
-
-### Reduced WOTS+ Benchmark (labelled SLH-DSA-SHA2-128s in v1.0)
-| Operation | Baseline RV32I (Cycles) | Accelerated XSHA256 (Cycles) | Speedup | Correctness Status |
-|:---|:---:|:---:|:---:|:---:|
-| **Key Generation (KeyGen)** | 1,301,078 | 67,302 | **19.33x** | PASS |
-| **Signature Generation (Sign)** | 477,987 | 25,597 | **18.67x** | PASS |
-| **Signature Verification (Verify)** | 825,728 | 44,334 | **18.62x** | PASS |
-| **Negative Verification (1-bit flip)**| Rejected | Rejected | Expected Failure | PASS |
-
-### Yosys Resource Estimates (AMD/Xilinx Artix-7 XC7A35T-1CSG324C, before S3)
-| Subsystem | LUTs | Flip-Flops (FF) | Carry4 | BRAM | DSP |
-|:---|:---:|:---:|:---:|:---:|:---:|
-| **XSHA256 PCPI Accelerator Unit** | 2,582 | 1,078 | 102 | 0 | 0 |
-| **Complete SoC (PicoRV32 + 128KB block RAM + XSHA256)** | 3,848 (Yosys 0.33, +32 RAMB36E1; +571 with Zbb/Zknh baseline) | 1,883 | 235 | 32 | 0 |
-| **Artix-7 Device Available Capacity (XC7A35T)** | 20,800 | 41,600 | 5,200 | 50 | 90 |
-| **XSHA256 Accelerator % of Artix-7** | **12.4%** | **2.6%** | **1.9%** | **0.0%** | **0.0%** |
-
 ## Getting started
 
 ### Simulation
@@ -240,3 +212,13 @@ Replace `COM5` with your board's serial port, and press the centre button (btnC)
 | [Phase 4 plan](docs/PHASE4_PLAN.md) | Where S5 spends its time and what to improve next |
 | [Related work](docs/RELATED_WORK.md) | Comparison with other designs |
 | [Roadmap](docs/ROADMAP.md), [changelog](CHANGELOG.md) | Research plan and history |
+
+## Results from version 1.0
+
+Version 1.0 reported speed-ups of 28.98× for SHA-256 and 18.6× to 19.3× for "SLH-DSA". **Do not quote these as SLH-DSA results:**
+
+- 28.98× is for a single, isolated SHA-256 block. For the same hardware it ranges from 29× (GCC `-O2`) to 47× (Clang `-O2`).
+- The "SLH-DSA" workload was a reduced WOTS+ benchmark, not the full FIPS 205 scheme.
+- The "Zknh" configuration (C2) was C code that imitates the instructions. It took the same time as plain software (21,335 against 21,331 cycles).
+
+The original data is kept in [experiments/cycle_counts/](experiments/cycle_counts/). To repeat the compiler comparison, run `scripts/toolchain_matrix.sh`.
