@@ -19,6 +19,8 @@ The complete system uses 4,064 LUTs (19.5% of the device), 32 block RAM tiles an
 
 This is a research prototype. It is not hardened against side-channel attacks and must not be used to protect real keys. See [Limitations](#limitations).
 
+**Contents:** [Architecture](#architecture) · [Results](#results) · [Verification](#verification) · [Comparison](#comparison-with-published-work) · [Limitations](#limitations) · [Getting started](#getting-started) · [Repository layout](#repository-layout) · [Documentation](#documentation) · [Version 1.0](#results-from-version-10) · [Licence](#licence-and-acknowledgements)
+
 ## Architecture
 
 ```mermaid
@@ -222,3 +224,10 @@ Version 1.0 reported speed-ups of 28.98× for SHA-256 and 18.6× to 19.3× for "
 - The "Zknh" configuration (C2) was C code that imitates the instructions. It took the same time as plain software (21,335 against 21,331 cycles).
 
 The original data is kept in [experiments/cycle_counts/](experiments/cycle_counts/). To repeat the compiler comparison, run `scripts/toolchain_matrix.sh`.
+
+## Licence and acknowledgements
+
+This project is released under the [MIT licence](LICENSE). It builds on:
+
+- [PicoRV32](https://github.com/YosysHQ/picorv32) by Claire Xenia Wolf (ISC licence).
+- [slhdsa-c](https://github.com/pq-code-package/slhdsa-c) (Apache-2.0, ISC or MIT). The version used is recorded in [VENDOR.md](software/fips205/VENDOR.md).
