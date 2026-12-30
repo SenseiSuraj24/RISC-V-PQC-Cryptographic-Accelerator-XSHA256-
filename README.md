@@ -19,6 +19,36 @@ The complete system uses 4,064 LUTs (19.5% of the device), 32 block RAM tiles an
 
 This is a research prototype. It is not hardened against side-channel attacks and must not be used to protect real keys. Known limits are listed in `docs/EXAMINER_BRIEF.md`, section 6.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph X["XSHA256 unit"]
+        D["Instruction decoder"] --> E["SLH-DSA engine<br/>S4, S5"]
+        D -->|"S2, S3"| H["SHA-256 core<br/>64 cycles per block"]
+        E --> H
+    end
+    CPU["PicoRV32 core<br/>RV32I"] <--> RAM["128 KB block RAM"]
+    CPU <--> IO["UART and cycle counter"]
+    CPU <-->|PCPI| D
+    CPU <-->|PCPI| Z["Zbb/Zknh unit<br/>S1 baseline"]
+```
+
+Both units connect through PicoRV32's coprocessor interface (PCPI), so the core itself is not modified. The software can use six levels of support:
+
+| Level | What it adds | Instructions |
+|:---|:---|:---|
+| **S0** | Software only | none |
+| **S1** | Standard RISC-V scalar cryptography, the baseline to beat | Zbb, Zknh |
+| **S2** | SHA-256 block compression in hardware | `sha256.init`, `load`, `round`, `getstate`, `compress` |
+| **S3** | Saved hash state, two-word loads and byte swapping | `sha256.savemid`, `loadmid`, `load2` |
+| **S4** | SLH-DSA hash blocks built in hardware | `slh.adrs`, `slh.msg`, `slh.go`, `slh.out` |
+| **S5** | A whole WOTS+ hash chain run by one instruction | `slh.go` with a step count |
+
+S2 and S3 use the `custom-0` opcode; S4 and S5 use `custom-1`. The full encoding is in [docs/XSHA256_ISA.md](docs/XSHA256_ISA.md).
+
+The signature code is the open-source library [slhdsa-c](https://github.com/pq-code-package/slhdsa-c), vendored without changes. The build script makes patched copies that send the hash calls to the selected level.
+
 ## 2. Directory Structure
 
 ```text
