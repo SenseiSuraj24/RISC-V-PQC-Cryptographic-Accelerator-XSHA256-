@@ -1,17 +1,23 @@
-# RISC-V PQC Cryptographic Accelerator (XSHA256)
+# XSHA256: SHA-256 and SLH-DSA instructions for a RISC-V core
 
-**RV32I + PicoRV32 + Custom XSHA256 PCPI Extension + SLH-DSA + Artix-7**
+[![ci](https://github.com/SenseiSuraj24/RISC-V-PQC-Cryptographic-Accelerator-XSHA256-/actions/workflows/ci.yml/badge.svg)](https://github.com/SenseiSuraj24/RISC-V-PQC-Cryptographic-Accelerator-XSHA256-/actions/workflows/ci.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
----
+A RISC-V system-on-chip that speeds up the post-quantum signature scheme **SLH-DSA** (NIST FIPS 205) with custom instructions. It combines a PicoRV32 core (RV32I) with a SHA-256 and SLH-DSA hash unit, and runs on a Digilent Basys 3 board (AMD Artix-7 XC7A35T).
 
-## 1. Executive Summary
-This repository contains the complete implementation, RTL design, software firmware, verification testbenches, FPGA synthesis scripts, and experimental benchmarks for **XSHA256** — a private cryptographic instruction extension for the PicoRV32 processor connected via the Pico Co-Processor Interface (PCPI).
+SLH-DSA spends most of its time in SHA-256: one SLH-DSA-SHA2-128s signature needs about 2.2 million compressions. This project adds hardware support in steps and measures what each step gains on the same core, with the same library and compiler.
 
-The accelerator moves the compute-intensive SHA-256 message schedule expansion and 64-round compression datapath into a dedicated, iterative hardware unit. We evaluate the accelerator at both fine-grained (round-by-round) and coarse-grained (block-level autonomous compression) granularities on an AMD/Xilinx Artix-7 FPGA (XC7A35T), and evaluate its end-to-end impact on a real post-quantum cryptographic workload (**SLH-DSA-SHA2-128s**, NIST FIPS 205).
+**Measured on the board at 90.9 MHz, with the fastest level (S5):**
 
-**Current status (28 December 2026):** the full SoC runs on a Digilent Basys 3 (XC7A35T) at **90.9 MHz**, using 4,064 LUTs and 32 BRAM tiles. A FIPS 205 library that passes the NIST ACVP tests runs on six backends: software (S0), standard Zbb/Zknh (S1), the original XSHA256 (S2), XSHA256 with midstate instructions (S3), a hardware block assembler (S4) and a WOTS+ chain engine (S5). On the board, S5 signs in **7.7 s (128s) and 0.39 s (128f)**. In clock cycles that is **55 to 58× faster than software, 27 to 28× faster than Zbb/Zknh and 8 to 9× faster than S3**. See section 3.
+| | SLH-DSA-SHA2-128s | SLH-DSA-SHA2-128f |
+|:---|---:|---:|
+| Time to sign | **7.71 s** | **0.39 s** |
+| Clock cycles, compared with software (S0) | 58× fewer | 55× fewer |
+| Clock cycles, compared with standard Zbb/Zknh instructions (S1) | 28× fewer | 27× fewer |
 
----
+The complete system uses 4,064 LUTs (19.5% of the device), 32 block RAM tiles and no DSPs.
+
+This is a research prototype. It is not hardened against side-channel attacks and must not be used to protect real keys. Known limits are listed in `docs/EXAMINER_BRIEF.md`, section 6.
 
 ## 2. Directory Structure
 
@@ -102,8 +108,6 @@ The accelerator moves the compute-intensive SHA-256 message schedule expansion a
 └── tools/                       # Tool installations (RISC-V GCC, OSS CAD Suite, Ripes)
 ```
 
----
-
 ## 3. Experimental Results
 
 ### FIPS 205 results on the Basys 3 (Clang 18 -O2)
@@ -175,8 +179,6 @@ The three tables below come from the first version of the project and should not
 | **Complete SoC (PicoRV32 + 128KB block RAM + XSHA256)** | 3,848 (Yosys 0.33, +32 RAMB36E1; +571 with Zbb/Zknh baseline) | 1,883 | 235 | 32 | 0 |
 | **Artix-7 Device Available Capacity (XC7A35T)** | 20,800 | 41,600 | 5,200 | 50 | 90 |
 | **XSHA256 Accelerator % of Artix-7** | **12.4%** | **2.6%** | **1.9%** | **0.0%** | **0.0%** |
-
----
 
 ## 4. Quick Start & Execution
 
