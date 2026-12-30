@@ -195,6 +195,21 @@ What each part costs, from separate builds at 83.3 MHz:
 
 Reports: [basys3_phase3](experiments/synthesis/basys3_phase3/) (current design) and [ladder_vivado](experiments/synthesis/ladder_vivado/) (separate builds). The earlier 50 MHz and 83.3 MHz designs are described in the [FPGA runbook](docs/FPGA_RUNBOOK.md).
 
+## Verification
+
+| What was checked | How | Where |
+|:---|:---|:---|
+| Custom instructions | Seven self-checking testbenches compare the RTL with an independent FIPS 180-4 model. Those for S3 and for S4/S5 were also tested with deliberately planted bugs, and caught them all | Simulation, CI |
+| FIPS 205 library | NIST ACVP test vectors (quick coverage) | Host PC, CI |
+| Signing and key generation | Output compared byte for byte with known-answer data, S0 to S5, 128s and 128f | Board |
+| Verification of valid signatures | S0 to S5, 128s and 128f | Board |
+| Rejection of a tampered signature | S1, S2 and S3 only | Board |
+| Cycle counts | Identical in simulation and on the board for the two images compared | Simulation and board |
+
+The repository calls the instruction testbenches "proofs" (`make proof`). They are simulation tests, not formal proofs. An audit of each claim, stating what is measured and what is estimated, is in [section 5 of the FPGA runbook](docs/FPGA_RUNBOOK.md).
+
+CI runs on every push: the RTL tests, the ACVP tests, firmware builds with Clang and GCC, and a simulated 128s verification.
+
 ### Earlier results (kept for reference)
 
 The three tables below come from the first version of the project and should not be quoted as SLH-DSA or FPGA results: the speed-ups depend on the compiler (29×–47× for the same hardware), "C2" is C code that emulates Zknh, the "SLH-DSA" workload is a reduced WOTS+ benchmark, and the area figures are Yosys estimates. See `docs/ROADMAP.md`, part 2.
