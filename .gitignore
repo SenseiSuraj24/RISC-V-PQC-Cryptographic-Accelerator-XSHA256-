@@ -18,8 +18,5 @@ __pycache__/
 # Exclude PDF files
 *.pdf
 
-# third-party reference PDFs (licences vary)
-paper/references/*.pdf
-
-# the paper needs its generated vector figures
-!paper/figures/fig_*.pdf
+# the paper is kept outside this repository
+/paper/
