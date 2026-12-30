@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Group a PC-sampling profile into the buckets used in the paper's cycle-breakdown figure.
+"""Group a PC-sampling profile into the buckets of a cycle breakdown.
 usage: profile_buckets.py <label>=<fw.elf>:<pcprof.txt> [...]      prints one markdown table
 Buckets (by function name; first match wins):
   hash   : the SHA-256 compression itself on the CPU (S0/S1 code) or the dispatcher that feeds the accelerator

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the paper's result tables from the board CSVs (no number is typed by hand).
+"""Build the result tables from the board CSVs (no number is typed by hand).
   python3 scripts/make_results_tables.py > docs/RESULTS_TABLES.md
 Canonical source per (parameter set, backend, operation): the first match in SOURCES below.
 Cycle counts differ by a few cycles between images of the same backend (different firmware layout);
