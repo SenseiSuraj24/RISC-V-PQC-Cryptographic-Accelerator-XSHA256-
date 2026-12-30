@@ -49,95 +49,6 @@ S2 and S3 use the `custom-0` opcode; S4 and S5 use `custom-1`. The full encoding
 
 The signature code is the open-source library [slhdsa-c](https://github.com/pq-code-package/slhdsa-c), vendored without changes. The build script makes patched copies that send the hash calls to the selected level.
 
-## 2. Directory Structure
-
-```text
-.
-├── Makefile                     # Top-level makefile for builds, simulation, and synthesis
-├── README.md                    # Project documentation and reproduction guide
-├── docs/
-│   ├── ENVIRONMENT.md           # Tool versions, operating system, and installation log
-│   ├── EXAMINER_BRIEF.md        # What was built, evidence, limitations, likely questions
-│   ├── FPGA_RUNBOOK.md          # Basys 3 build/run steps, board status and evidence table
-│   ├── PHASE0_1_REPORT.md       # Reproducibility fixes, FIPS 205 workload, S0/S1/S2 baselines
-│   ├── PHASE2_REPORT.md         # S3 instructions, proof, results
-│   ├── PHASE3_REPORT.md         # S4/S5 engine, proof, board results
-│   ├── ROADMAP.md               # Research plan and status updates
-│   ├── SHA256_ALGORITHM_PROOF.md # Per-instruction verification
-│   └── XSHA256_ISA.md           # Canonical instruction encoding and interface specification
-├── external/
-│   └── picorv32/                # PicoRV32 official submodule (YosysHQ)
-├── fpga/
-│   ├── basys3/                  # Basys 3 top level, Vivado flow, firmware images, reports (out/)
-│   └── artix7/                  # Earlier Arty A7 scripts
-│       ├── constraints/
-│       │   └── arty_a7.xdc      # Physical pinout and timing constraints for Digilent Arty A7
-│       └── vivado/
-│           └── synth.tcl        # Non-project batch synthesis & implementation script for Vivado
-├── rtl/
-│   ├── cpu/
-│   │   └── picorv32_wrapper.v   # PicoRV32 wrapper with PCPI and counter configuration
-│   ├── pcpi/
-│   │   ├── slh_engine.sv        # SLH-DSA block assembler (S4) and chain engine (S5)
-│   │   ├── xsha256_pcpi.sv      # PCPI co-processor interface and instruction decoder
-│   │   └── zbb_zknh_pcpi.sv     # Standard Zbb/Zknh instructions (S1 baseline)
-│   ├── sha256/
-│   │   ├── sha256_constants.sv  # 64-round K[0..63] constants lookup table
-│   │   ├── sha256_core.sv       # Compression FSM, state registers A..H, and accumulators
-│   │   ├── sha256_funcs.vh      # Portable inlined bitwise rotations and logic primitives
-│   │   ├── sha256_pkg.sv        # SystemVerilog package definitions
-│   │   ├── sha256_round.sv      # Combinational round datapath (T1, T2 calculation)
-│   │   └── sha256_schedule.sv   # 16-word sliding-window message schedule
-│   └── soc/
-│       ├── cycle_counter.sv     # 64-bit hardware cycle counter
-│       ├── data_memory.sv       # Data memory module
-│       ├── instruction_memory.sv# Instruction memory module
-│       ├── riscv_soc.sv         # Top-level SoC (PicoRV32 + RAM + PCPI XSHA256 + MMIO)
-│       ├── soc_ram.sv           # 128 KB block RAM
-│       └── uart_tx.sv           # UART transmitter
-├── software/
-│   ├── fips205/                 # Vendored FIPS 205 library (slhdsa-c)
-│   ├── fips205_rv32/            # Bare-metal port and the S0-S5 backends
-│   ├── rt/                      # Freestanding runtime
-│   ├── sha256_c/                # Portable host C baseline and known-answer tests
-│   │   ├── main.c
-│   │   ├── sha256.c
-│   │   └── sha256.h
-│   ├── sha256_rv32/             # Bare-metal RV32I firmware
-│   │   ├── linker.ld            # Memory map (128 KB unified RAM)
-│   │   ├── main.c               # Comprehensive benchmark suite (C1, C2, C3, C4, SLH-DSA)
-│   │   ├── soc_io.h             # MMIO, cycle counter, and simulation control helpers
-│   │   ├── start.S              # Startup assembly and BSS clear
-│   │   └── xsha256_isa.h        # Inline assembly macros for custom-0 and custom-1 instructions
-│   ├── zknh/
-│   │   └── benchmark.c          # Scalar RISC-V Cryptography (Zknh) reference emulation
-│   └── slh_dsa/
-│       ├── benchmark.c          # Early reduced WOTS+ benchmark (not full SLH-DSA)
-│       └── integration_notes.md # PQC integration architecture and Amdahl's law analysis
-├── testbench/
-│   ├── proof/                   # Seven RTL proofs
-│   ├── pcpi/
-│   │   └── tb_xsha256_pcpi.sv   # PCPI handshake & custom instruction testbench
-│   ├── sha256/
-│   │   ├── tb_sha256_core.sv    # Standalone SHA-256 core testbench against NIST vectors
-│   │   └── vectors.txt          # Golden test vectors (NIST FIPS 180-4)
-│   └── soc/
-│       └── tb_riscv_soc.sv      # SoC testbench executing compiled RV32I firmware
-├── experiments/
-│   ├── cycle_counts/            # Measured cycles and speedup CSV/JSON datasets
-│   ├── fips205/                 # FIPS 205 verify cycle counts and profile (simulation)
-│   ├── fpga/                    # Basys 3 board logs and CSVs
-│   ├── instruction_counts/      # Instruction retirement counts
-│   └── synthesis/               # Yosys estimates and Vivado reports (basys3_phase3/ is the current design)
-├── scripts/
-│   ├── build_rv32.sh            # Firmware compilation script
-│   ├── generate_plots_and_tables.py # Automated plotting and table generation
-│   ├── run_sha_sim.sh           # Icarus Verilog SoC simulation runner
-│   ├── setup_env.sh             # Environment setup and tool paths
-│   └── synth_yosys.sh           # Artix-7 synthesis check via Yosys
-└── tools/                       # Tool installations (RISC-V GCC, OSS CAD Suite, Ripes)
-```
-
 ## Results
 
 All results in this section were measured on the Basys 3 with firmware built by Clang 18 at `-O2`. Cycles come from the on-chip counter, and every output was checked against known-answer data.
@@ -304,3 +215,28 @@ python scripts/fpga_run.py --port COM5 --mhz 90.9 --tag my_run
 ```
 
 Replace `COM5` with your board's serial port, and press the centre button (btnC) once the capture has started. The value `88` selects 90.9 MHz. All images, expected results and troubleshooting are in the [FPGA runbook](docs/FPGA_RUNBOOK.md).
+
+## Repository layout
+
+| Folder | Contents |
+|:---|:---|
+| [rtl/](rtl/) | Hardware: SHA-256 core (`sha256/`), instruction units (`pcpi/`), system (`soc/`), PicoRV32 wrapper (`cpu/`) |
+| [software/](software/) | FIPS 205 library (`fips205/`), its RV32I port with levels S0 to S5 (`fips205_rv32/`), runtime (`rt/`) and earlier benchmarks |
+| [testbench/](testbench/) | Unit, instruction and system testbenches |
+| [fpga/basys3/](fpga/basys3/) | Top level, constraints, Vivado scripts and firmware images |
+| [experiments/](experiments/) | Board logs, cycle counts, Vivado and Yosys reports, SLotH re-run |
+| [scripts/](scripts/) | Setup, build, simulation, board capture and table generation |
+| [external/](external/) | PicoRV32, as a git submodule |
+
+## Documentation
+
+| Document | Read it for |
+|:---|:---|
+| [Examiner brief](docs/EXAMINER_BRIEF.md) | A summary of the whole project, with likely questions and answers |
+| [Instruction set](docs/XSHA256_ISA.md) | Encoding and behaviour of every custom instruction |
+| [FPGA runbook](docs/FPGA_RUNBOOK.md) | Building and running on the board, and the evidence behind each claim |
+| [Results tables](docs/RESULTS_TABLES.md) | All board results |
+| [Phases 0 and 1](docs/PHASE0_1_REPORT.md), [Phase 2](docs/PHASE2_REPORT.md), [Phase 3](docs/PHASE3_REPORT.md) | Design decisions and results of each stage |
+| [Phase 4 plan](docs/PHASE4_PLAN.md) | Where S5 spends its time and what to improve next |
+| [Related work](docs/RELATED_WORK.md) | Comparison with other designs |
+| [Roadmap](docs/ROADMAP.md), [changelog](CHANGELOG.md) | Research plan and history |
