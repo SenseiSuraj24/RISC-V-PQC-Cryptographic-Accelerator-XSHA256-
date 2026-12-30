@@ -1,9 +1,9 @@
 # XSHA256 → Research-Grade SLH-DSA Instruction Extension
-## Complete Roadmap: Concepts, Current Status, Implementation Plan and Paper Plan
+## Complete Roadmap: Concepts, Current Status, Implementation Plan
 
 *Status snapshot verified on 2026-12-22. Everything marked "verified" was run in a fresh container for this document; everything marked "estimate" is derived arithmetic or judgement and must be confirmed by measurement.*
 
-> **Parts 2 and 9 describe the project as it was on that date.** Phases 0 to 3 and the FPGA work have been done since, apart from the literature check (0.7). For the current state read the status updates at the end of this file and `docs/FPGA_RUNBOOK.md`.
+> **Parts 2 and 8 describe the project as it was on that date.** Phases 0 to 3 and the FPGA work have been done since, apart from the literature check (0.7). For the current state read the status updates at the end of this file and `docs/FPGA_RUNBOOK.md`.
 
 ---
 
@@ -13,13 +13,12 @@
 |---|---|
 | the background from first principles | Part 1 |
 | what exists today and what is broken | Part 2 |
-| the research idea and why it is publishable | Part 3 |
+| the research idea | Part 3 |
 | the exact hardware/ISA design to build | Part 4 |
 | the step-by-step plan, with acceptance tests | Part 5 |
-| how to measure and what to claim | Part 6 |
-| how to write the paper | Part 7 |
-| risks, decision gates and the next two weeks | Parts 8–9 |
-| the reference list | Part 10 |
+| how to measure | Part 6 |
+| risks, decision gates and the next two weeks | Parts 7–8 |
+| the reference list | Part 9 |
 
 ---
 
@@ -186,8 +185,8 @@ In the Yosys run the 128 KB RAM maps to **4,096 `RAM256X1S` distributed-RAM prim
 | E. **Novel instructions** (midstate, auto-pad, chain, tree-hash) | 25% | 0% | This is the research contribution |
 | F. FPGA implementation & on-board validation | 10% | 10% | Scripts exist, never run; wrong board |
 | G. Cost model & projections | 5% | 0% | |
-| H. Paper | 10% | 25% | Draft covers the baseline only |
-| **Weighted total** | 100% | **≈ 27%** | Strong foundation; the publishable part is still ahead |
+| H. Write-up | 10% | 25% | Draft covers the baseline only |
+| **Weighted total** | 100% | **≈ 27%** | Strong foundation; the new instructions are still ahead |
 
 ---
 
@@ -201,20 +200,10 @@ Published hash-accelerated SPHINCS+/SLH-DSA work falls into two groups: **large 
 
 > The performance of SHA-2-based SLH-DSA on a minimal RISC-V core is limited by **instruction and data-movement overhead**, not by hashing throughput. A graded family of instruction extensions, from generic SHA-256 round instructions to SLH-DSA-aware midstate, padding and WOTS+-chain instructions, recovers most of that overhead for a small area cost, and the trade-off can be predicted by a simple analytical model.
 
-## 3.3 Contributions (what the paper will claim)
-
-1. **A graded ISE family (S2→S6)** implemented on one core, with measured cycles, instructions, area, Fmax and energy at each level.
-2. **A faithful FIPS 205 SHA2-128s/f workload** validated against official test vectors, replacing the toy loop.
-3. **Fair baselines**: software with midstate caching, and real `Zknh`/`Zbb` software.
-4. **A predictive cost model** from the hash-call profile of each parameter set, validated against cycle-accurate simulation and the FPGA.
-5. **A verified implementation**: instruction-level proof suite extended to every new instruction, plus FIPS 205 known-answer tests.
-6. *(Stretch)* a fault-detection option with measured cost, linking to published fault attacks on SPHINCS+.
-
-## 3.4 What *not* to claim
+## 3.3 What *not* to claim
 
 * Not "fastest SLH-DSA hardware": dedicated engines will beat a PCPI design on raw throughput.
 * Not "19×" or "28.98×" from the toy workload.
-* Argue instead: **smallest area for a given speed-up, minimal integration cost, and a quantified specificity trade-off.**
 
 ---
 
@@ -286,7 +275,7 @@ The hash backend is selected at compile time so that **only the hash layer chang
 
 # Part 5 — Implementation plan
 
-Effort assumes three people working part-time; "w" = calendar weeks. Phases 0–3 are the minimum publishable paper; Phases 4–5 raise it.
+Effort assumes three people working part-time; "w" = calendar weeks. Phases 0–3 are the core of the project; Phases 4–5 extend it.
 
 ## Phase 0 — Make the foundation trustworthy (≈ 1.5 w)
 
@@ -348,11 +337,11 @@ Effort assumes three people working part-time; "w" = calendar weeks. Phases 0–
 * SHA-512 datapath for the 192/256-bit parameter sets.
 * Formal equivalence of the round datapath (e.g. with SymbiYosys) if time allows.
 
-## Phase 6 — Paper and artifact (≈ 3 w, overlapping Phases 4–5)
+## Phase 6 — Write-up and artifact (≈ 3 w, overlapping Phases 4–5)
 
-See Part 7. Package the artifact: container, scripts, raw CSV, one-command reproduction.
+Package the artifact: container, scripts, raw CSV, one-command reproduction.
 
-**Total:** about 14–16 weeks for the full plan; about 10 weeks for the minimum viable paper (Phases 0–4 without stretch items).
+**Total:** about 14–16 weeks for the full plan; about 10 weeks for the minimum plan (Phases 0–4 without stretch items).
 
 ## Suggested split for three people
 
@@ -360,7 +349,7 @@ See Part 7. Package the artifact: container, scripts, raw CSV, one-command repro
 |---|---|
 | RTL / ISA lead | Phases 2–3 hardware, proofs, Vivado, timing |
 | Software / modelling lead | Phase 1 port, KATs, instrumentation, cost model |
-| Verification / benchmarking / writing lead | Phase 0 infrastructure, CI, measurement harness, board bring-up, paper figures |
+| Verification / benchmarking / writing lead | Phase 0 infrastructure, CI, measurement harness, board bring-up, figures |
 
 ---
 
@@ -402,54 +391,7 @@ Full SLH-DSA-128s signing is ≈ 2 million compressions (estimate). At about 20 
 
 ---
 
-# Part 7 — Paper plan
-
-## 7.1 Working title
-
-*From Generic to SLH-DSA-Aware: A Graded SHA-256 Instruction Extension Study for Post-Quantum Signatures on a Minimal RISC-V Core*
-
-## 7.2 Research questions
-
-* **RQ1** How is the cost of SLH-DSA-SHA2 split between hashing, data movement and other software, on a minimal RV32 core?
-* **RQ2** How much does each step of the ladder (generic round/compress → midstate → auto-padding → chain) recover, and at what area cost?
-* **RQ3** How do standard RISC-V extensions (`Zbb`, `Zknh`) compare with custom instructions?
-* **RQ4** Can a simple call-count model predict end-to-end cost, and how far does it generalise to other parameter sets?
-
-## 7.3 Outline
-
-1. **Introduction**: PQC transition, secure boot, why SLH-DSA, gap, contributions.
-2. **Background**: SHA-256, SLH-DSA structure and call profile (reuse Part 1.4).
-3. **Related work**: SLH-DSA hardware, hash-based signatures on RISC-V, RISC-V crypto ISEs, SPHINCS+ implementation security.
-4. **Design**: ISA ladder, microarchitecture, verification method.
-5. **Experimental setup**: platforms, toolchains, workloads, baselines, metrics.
-6. **Results**: ladder table, area/Fmax, ablations, model validation, parameter-set projection, comparison discussion.
-7. **Discussion**: where the remaining time goes, limits of PCPI, generality vs specificity, threats to validity.
-8. **Conclusion and future work.**
-9. **Artifact appendix.**
-
-## 7.4 Figures and tables to prepare
-
-* Fig. 1 SLH-DSA call-tree with hash-call counts.
-* Fig. 2 Ladder architecture diagram.
-* Fig. 3 Cycle breakdown (hashing vs I/O vs other) per ladder level.
-* Fig. 4 End-to-end speed-up per operation and parameter set.
-* Fig. 5 Area/Fmax per level, and the area-versus-speed Pareto.
-* Fig. 6 Model prediction vs measurement.
-* Table: related-work comparison. Table: encoding. Table: resources.
-
-## 7.5 Venues
-
-Decide after Phase 3 results. For a compact ISE-and-benchmarking paper, plausible directions are IEEE embedded-systems journals/letters or IEEE Access; the CHES/TCHES community values the verification and the artifact and sets a higher bar (it would want the fault-detection or multi-core evidence). Verify each venue's scope, indexing (Scopus/IEEE Xplore) and deadlines yourself before committing.
-
-## 7.6 Writing hygiene
-
-* State every number's provenance (simulation, board, model).
-* Report negative or modest results with explanations.
-* Cite the standards and the competing designs accurately; mention the SPHINCS+ reference midstate trick as prior art.
-
----
-
-# Part 8 — Risks and decision gates
+# Part 7 — Risks and decision gates
 
 | Risk | Likelihood | Mitigation / gate |
 |---|---|---|
@@ -458,12 +400,11 @@ Decide after Phase 3 results. For a compact ISE-and-benchmarking paper, plausibl
 | Timing does not close at 100 MHz | medium | run at 50–75 MHz, report cycles and time separately |
 | FIPS 205 port takes longer than planned | medium | start from the reference code; validate early with KATs |
 | Full signing too long to simulate | high | use Verilator and the board; sample sub-operations |
-| Reviewer says "just a SHA accelerator" | medium | lead with the SLH-DSA-aware instructions and the specificity study |
 | Some references behind bot-checks or paywalls | known | download them by hand from the publisher |
 
 ---
 
-# Part 9 — Next two weeks (concrete checklist)
+# Part 8 — Next two weeks (concrete checklist)
 
 *Updated 27 December 2026.*
 
@@ -481,7 +422,7 @@ Decide after Phase 3 results. For a compact ISE-and-benchmarking paper, plausibl
 
 ---
 
-# Part 10 — References
+# Part 9 — References
 
 The PDFs are not in this repository, for licence reasons. Venue labels come from search results and should be verified in IEEE Xplore/Scopus before citing.
 
