@@ -265,54 +265,42 @@ The three tables below come from the first version of the project and should not
 | **Artix-7 Device Available Capacity (XC7A35T)** | 20,800 | 41,600 | 5,200 | 50 | 90 |
 | **XSHA256 Accelerator % of Artix-7** | **12.4%** | **2.6%** | **1.9%** | **0.0%** | **0.0%** |
 
-## 4. Quick Start & Execution
+## Getting started
 
-### 1. Set Up Environment
-```bash
-source scripts/setup_env.sh
-```
+### Simulation
 
-### 2. Verify Standalone RTL Modules
-```bash
-# Verify standalone SHA-256 core against NIST FIPS 180-4 vectors
-make tb_sha
-
-# Verify PCPI interface handshake and custom instruction decode
-make tb_pcpi
-```
-
-### 3. Run Full System Simulation & Benchmark
-```bash
-# Compile bare-metal RV32I firmware and execute SoC simulation
-make sim
-```
-
-### 4. Synthesize for AMD/Xilinx Artix-7 FPGA
-```bash
-# Run Artix-7 synthesis and resource analysis via Yosys
-make synth
-```
-
-For a real Vivado build and board run on the Basys 3, follow `docs/FPGA_RUNBOOK.md`.
-
-### 5. Generate Plots and LaTeX Tables
-```bash
-make plots
-```
-Generated figures are saved in `paper/figures/` and LaTeX tables in `paper/tables/`.
-
-
-## Reproducing the FIPS 205 results in simulation
+You need Ubuntu 24.04. The setup script installs Clang, GCC for RISC-V and Yosys, and builds Icarus Verilog 14, because the version Ubuntu ships (12) cannot compile the testbenches.
 
 ```bash
-git submodule update --init                 # PicoRV32
-sudo scripts/bootstrap_ubuntu.sh            # Icarus 14, clang/lld, riscv64 GCC, yosys
+git clone --recurse-submodules https://github.com/SenseiSuraj24/RISC-V-PQC-Cryptographic-Accelerator-XSHA256-.git
+cd RISC-V-PQC-Cryptographic-Accelerator-XSHA256-
+sudo scripts/bootstrap_ubuntu.sh
 export PATH=/opt/iverilog14/bin:$PATH
-make proof                                  # 7/7 RTL proofs
-scripts/toolchain_matrix.sh                 # Clang/GCC matrix for C1..C4
-scripts/gen_fips205_kat.sh                  # regenerate known-answer data
-CC=clang TAG=run EXTRA="-DSET_LIST=1" scripts/build_fips205_rv32.sh
-scripts/run_fw_sim.sh build/fips205_run/firmware.hex 2000000000   # ~25 min for 128s (S0+S1+S2)
 ```
 
-Results and interpretation: `docs/PHASE0_1_REPORT.md`, `docs/PHASE2_REPORT.md` and `docs/PHASE3_REPORT.md`, data in `experiments/`.
+Run the RTL tests:
+
+```bash
+make proof tb_sha tb_pcpi
+```
+
+Verify a real 128s signature, and reject a tampered one, on the simulated system (level S2):
+
+```bash
+CC=clang TAG=smoke EXTRA="-DSET_LIST=1 -DBACKEND_LIST=2 -DBACKEND_CHECK" scripts/build_fips205_rv32.sh
+scripts/run_fw_sim.sh build/fips205_smoke/firmware.hex 30000000
+```
+
+The output should end with `FIPS205 STATUS: ALL PASS`. CI runs these same steps.
+
+### On a Basys 3 board
+
+You need Vivado (tested with 2017.4) and Python 3 with `pyserial`. Ready-made firmware images are included, so no RISC-V compiler is needed. This example runs 128f signing, verification and key generation on S4 and S5:
+
+```bash
+vivado -mode batch -source fpga/basys3/build.tcl -tclargs fpga/basys3/firmware/p3_full_128f.mem 88
+vivado -mode batch -source fpga/basys3/program.tcl
+python scripts/fpga_run.py --port COM5 --mhz 90.9 --tag my_run
+```
+
+Replace `COM5` with your board's serial port, and press the centre button (btnC) once the capture has started. The value `88` selects 90.9 MHz. All images, expected results and troubleshooting are in the [FPGA runbook](docs/FPGA_RUNBOOK.md).
