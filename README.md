@@ -138,49 +138,62 @@ The signature code is the open-source library [slhdsa-c](https://github.com/pq-c
 └── tools/                       # Tool installations (RISC-V GCC, OSS CAD Suite, Ripes)
 ```
 
-## 3. Experimental Results
+## Results
 
-### FIPS 205 results on the Basys 3 (Clang 18 -O2)
+All results in this section were measured on the Basys 3 with firmware built by Clang 18 at `-O2`. Cycles come from the on-chip counter, and every output was checked against known-answer data.
 
-Cycle counts read from the on-chip counter. Every output was checked against known-answer data.
+### Clock cycles per operation
 
-**S5 chain engine, current design at 90.9 MHz**
+| Operation | S0 software | S1 Zbb/Zknh | S2 | S3 | S4 | **S5** |
+|:---|---:|---:|---:|---:|---:|---:|
+| 128s sign | 40,505,051,244 | 19,660,635,241 | 8,978,970,167 | 6,097,128,107 | 971,015,722 | **701,126,100** |
+| 128s verify | 41,379,957 | 20,434,044 | 9,686,743 | 6,808,729 | 1,464,382 | **1,200,682** |
+| 128s key generation | 5,273,018,489 | 2,525,786,745 | 1,117,840,557 | 738,166,008 | 113,928,814 | **75,364,974** |
+| 128f sign | 1,944,568,080 | 943,515,067 | 441,426,257 | 292,135,125 | 48,733,458 | **35,576,802** |
+| 128f verify | 117,202,558 | 57,221,507 | 26,440,374 | 18,198,992 | 3,919,296 | **3,112,746** |
+| 128f key generation | 82,406,609 | 39,481,113 | 17,715,189 | 11,550,672 | 1,801,870 | **1,199,310** |
 
-| Operation | S5 cycles | Time | S5 vs S0 | S5 vs S1 | S5 vs S3 |
-|:---|---:|---:|:---:|:---:|:---:|
-| 128s verify | 1,200,703 | 0.013 s | 34× | 17× | 5.7× |
-| 128s sign | 701,126,100 | **7.71 s** | 58× | 28× | 8.7× |
-| 128s keygen | 75,364,974 | 0.83 s | 70× | 34× | 9.8× |
-| 128f verify | 3,112,742 | 0.034 s | 38× | 18× | 5.8× |
-| 128f sign | 35,576,802 | **0.39 s** | 55× | 27× | 8.2× |
-| 128f keygen | 1,199,310 | 0.013 s | 69× | 33× | 9.6× |
+### S5 speed-up and time
 
-The ratios compare cycle counts, so they leave out the gain from the faster clock. S4 results, limits and the proof: `docs/PHASE3_REPORT.md`.
+| Operation | vs S0 | vs S1 | vs S3 | Time at 90.9 MHz |
+|:---|---:|---:|---:|---:|
+| 128s sign | 57.8× | 28.0× | 8.7× | 7.71 s |
+| 128s verify | 34.5× | 17.0× | 5.7× | 0.013 s |
+| 128s key generation | 70.0× | 33.5× | 9.8× | 0.829 s |
+| 128f sign | 54.7× | 26.5× | 8.2× | 0.391 s |
+| 128f verify | 37.7× | 18.4× | 5.8× | 0.034 s |
+| 128f key generation | 68.7× | 32.9× | 9.6× | 0.013 s |
 
-**S0 to S3, earlier designs without the engine**
+- Speed-ups are ratios of clock cycles. S0 to S3 were measured on an earlier design at 50 MHz and S4 and S5 on the current design at 90.9 MHz, so ratios of time would also include the faster clock.
+- Times are cycles divided by the clock frequency.
+- Instruction counts and the source file of every value are in [docs/RESULTS_TABLES.md](docs/RESULTS_TABLES.md), which is generated from the board data in [experiments/fpga/](experiments/fpga/).
 
-| Operation | S0 software | S1 Zbb/Zknh | S2 XSHA256 v2 | S3 XSHA256 v3 | S3 vs S0 | S3 vs S1 |
-|:---|---:|---:|---:|---:|:---:|:---:|
-| 128s verify | 41,379,953 | 20,434,040 | 9,686,739 | **6,808,741** | 6.1× | 3.0× |
-| 128s sign † | 40,505,051,244 | 19,660,635,241 | 8,978,970,167 | **6,097,128,107** | 6.6× | 3.2× |
-| 128s keygen † | 5,273,018,489 | 2,525,786,745 | 1,117,840,557 | **738,166,008** | 7.1× | 3.4× |
-| 128f verify † | 117,202,554 | 57,221,503 | 26,440,370 | **18,198,988** | 6.4× | 3.1× |
-| 128f sign † | 1,944,568,080 | 943,515,067 | 441,426,257 | **292,135,125** | 6.7× | 3.2× |
-| 128f keygen † | 82,406,609 | 39,481,113 | 17,715,189 | **11,550,672** | 7.1× | 3.4× |
+### Area and clock
 
-† Run only on the indexed-schedule design at 50 MHz. The 128s verify counts are identical on the indexed and sliding-window designs.
+Vivado 2017.4, after place and route, for the complete system:
 
-| Vivado 2017.4, post-route, whole SoC | Indexed schedule | Sliding-window schedule | Current design (with S4/S5 engine) |
-|:---|---:|---:|---:|
-| Highest clock that met timing | 50 MHz | 83.3 MHz | **90.9 MHz** |
-| LUTs | 4,106 (19.7%) | 3,364 (16.2%) | **4,064 (19.5%)** |
-| Flip-flops | 2,276 | 2,272 | **2,906** |
-| BRAM tiles / DSPs | 32 / 0 | 32 / 0 | **32 / 0** |
-| Power (Vivado estimate, not measured) | 0.189 W | 0.194 W | **0.195 W** |
-| 128s verify, fastest backend | 0.136 s (S3) | 0.082 s (S3) | **0.013 s (S5)** |
-| 128s sign, fastest backend | 121.9 s (S3) | not run | **7.71 s (S5)** |
+| | Current design |
+|:---|---:|
+| Clock | 90.9 MHz (100 MHz does not meet timing) |
+| LUTs | 4,064 (19.5%) |
+| Flip-flops | 2,906 (7.0%) |
+| Block RAM tiles | 32 (64%) |
+| DSPs | 0 |
+| Power | 0.195 W (Vivado estimate, not measured) |
 
-The S1 baseline uses PicoRV32's coprocessor handshake, which is pessimistic for it. Limits and evidence for each claim: `docs/FPGA_RUNBOOK.md`, section 5.
+What each part costs, from separate builds at 83.3 MHz:
+
+| Build | LUTs | Flip-flops |
+|:---|---:|---:|
+| Core, RAM and UART only | 1,276 | 846 |
+| With the Zbb/Zknh unit (S1) | 1,875 | 902 |
+| With XSHA256, no SLH-DSA engine (S2, S3) | 2,841 | 2,365 † |
+| With XSHA256 and the engine (S2 to S5) | 3,546 | 2,873 |
+| With everything | 4,059 | 2,915 |
+
+† Slightly too high: 138 flip-flops of the engine remain in this build.
+
+Reports: [basys3_phase3](experiments/synthesis/basys3_phase3/) (current design) and [ladder_vivado](experiments/synthesis/ladder_vivado/) (separate builds). The earlier 50 MHz and 83.3 MHz designs are described in the [FPGA runbook](docs/FPGA_RUNBOOK.md).
 
 ### Earlier results (kept for reference)
 
