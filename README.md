@@ -23,18 +23,7 @@ This is a research prototype. It is not hardened against side-channel attacks an
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    subgraph X["XSHA256 unit"]
-        D["Instruction decoder"] --> E["SLH-DSA engine<br/>S4, S5"]
-        D -->|"S2, S3"| H["SHA-256 core<br/>64 cycles per block"]
-        E --> H
-    end
-    CPU["PicoRV32 core<br/>RV32I"] <--> RAM["128 KB block RAM"]
-    CPU <--> IO["UART and cycle counter"]
-    CPU <-->|PCPI| D
-    CPU <-->|PCPI| Z["Zbb/Zknh unit<br/>S1 baseline"]
-```
+![Architecture: the PicoRV32 core connects to 128 KB of block RAM, to a UART and cycle counter, and through PCPI to the XSHA256 unit and the Zbb/Zknh unit](docs/images/architecture.svg)
 
 Both units connect through PicoRV32's coprocessor interface (PCPI), so the core itself is not modified. The software can use six levels of support:
 
